@@ -76,6 +76,21 @@ def prix(p):
     return f"{p:.2f}".replace(".", ",") + " €"
 
 
+JOURS_SCHEMA = {"Lundi": "Mo", "Mardi": "Tu", "Mercredi": "We", "Jeudi": "Th",
+                "Vendredi": "Fr", "Samedi": "Sa", "Dimanche": "Su"}
+
+
+def horaires_schema():
+    """« 6h30 – 20h30 » → « Tu 06:30-20:30 » pour Google ; « Fermé » est ignoré."""
+    sortie = []
+    for h in B["horaires"]:
+        creneaux = re.findall(r"(\d{1,2})h(\d{2})?\s*[–-]\s*(\d{1,2})h(\d{2})?", h.get("heures") or "")
+        jour = JOURS_SCHEMA.get(h["jours"])
+        for a, b, c, d in creneaux if jour else []:
+            sortie.append(f"{jour} {int(a):02d}:{b or '00'}-{int(c):02d}:{d or '00'}")
+    return sortie
+
+
 def adresse_complete():
     morceaux = [B.get("adresse"), f"{B.get('code_postal') or ''} {B.get('ville') or ''}".strip()]
     return ", ".join(m for m in morceaux if m)
@@ -128,7 +143,7 @@ def tete(titre, description, page="index"):
             "addressCountry": "FR",
         },
         "telephone": TEL,
-        "openingHours": [f"{h['jours'][:2]} {h['heures']}" for h in B["horaires"] if h.get("heures")] or None,
+        "openingHours": horaires_schema() or None,
         "sameAs": [u for u in (B.get("instagram"), B.get("facebook"), B.get("tiktok")) if u] or None,
         "hasMap": B.get("lien_google_maps"),
         "servesCuisine": "Boulangerie, pâtisserie",
@@ -407,8 +422,9 @@ def section_galettes():
 
 
 def section_avis():
-    avis = B.get("lien_avis_google")
-    bouton = (f'<a class="btn btn-bordeaux btn-grand" href="{e(avis)}" target="_blank" rel="noopener">{ICONES["etoile"]}<span>Laisser un avis Google</span></a>'
+    avis = B.get("lien_avis_google") or B.get("lien_google_maps")
+    libelle = "Laisser un avis Google" if B.get("lien_avis_google") else "Nous noter sur Google"
+    bouton = (f'<a class="btn btn-bordeaux btn-grand" href="{e(avis)}" target="_blank" rel="noopener">{ICONES["etoile"]}<span>{libelle}</span></a>'
               if avis else todo("lien d'avis Google à venir"))
     etoiles = "".join(f'<span style="--i:{i}">{ICONES["etoile"]}</span>' for i in range(5))
     return f'''<section class="avis" id="avis">
@@ -522,9 +538,9 @@ def page_mentions():
   <div class="conteneur texte-legal">
     <h1>Mentions légales</h1>
     <h2>Éditeur du site</h2>
-    <p>{val(M.get("raison_sociale"), "raison sociale à compléter")} – {val(M.get("forme_juridique"), "forme juridique à compléter")}<br>
+    <p>{val(M.get("raison_sociale"), "raison sociale à compléter")} – {val(M.get("forme_juridique"), "forme juridique à compléter")} au capital de {val(M.get("capital"), "montant à compléter")} €<br>
     {val(adresse_complete() if B.get("adresse") else None, "adresse à compléter")}<br>
-    SIRET : {val(M.get("siret"))}<br>
+    SIREN : {val(M.get("siren"))}{" – " + e(M["rcs"]) if M.get("rcs") else ""}<br>
     Téléphone : {val(B.get("telephone"))}<br>
     E-mail : {val(M.get("email"))}<br>
     Responsable de la publication : {val(M.get("responsable_publication"))}</p>

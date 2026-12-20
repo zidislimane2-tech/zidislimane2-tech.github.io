@@ -7,7 +7,7 @@
     "url_site": "https://zidislimane2-tech.github.io/site-boulangerie/",
     "accroche": "Du bon grain au bon pain.",
     "presentation": "Boulangerie-pâtisserie de quartier à Nanterre depuis plus de dix ans : pains, viennoiseries dorées et pâtisseries fines, préparés avec soin chaque jour.",
-    "adresse": null,
+    "adresse": "45 avenue de la Commune de Paris",
     "code_postal": "92000",
     "ville": "Nanterre",
     "telephone": null,
@@ -15,16 +15,16 @@
     "whatsapp": null,
     "_whatsapp": "Mettre true si le même numéro répond sur WhatsApp",
     "horaires": [
-      {"jours": "Lundi", "heures": null},
-      {"jours": "Mardi", "heures": null},
-      {"jours": "Mercredi", "heures": null},
-      {"jours": "Jeudi", "heures": null},
-      {"jours": "Vendredi", "heures": null},
-      {"jours": "Samedi", "heures": null},
-      {"jours": "Dimanche", "heures": null}
+      {"jours": "Lundi", "heures": "Fermé"},
+      {"jours": "Mardi", "heures": "6h30 – 20h30"},
+      {"jours": "Mercredi", "heures": "6h30 – 20h30"},
+      {"jours": "Jeudi", "heures": "6h30 – 20h30"},
+      {"jours": "Vendredi", "heures": "6h30 – 20h30"},
+      {"jours": "Samedi", "heures": "6h30 – 20h30"},
+      {"jours": "Dimanche", "heures": "6h30 – 20h30"}
     ],
     "_horaires": "Exemple : \"6h30 – 20h00\" ou \"Fermé\"",
-    "lien_google_maps": null,
+    "lien_google_maps": "https://www.google.com/maps/search/?api=1&query=Les%20Douceurs%20de%20Nanterre%2C%2045%20avenue%20de%20la%20Commune%20de%20Paris%2C%2092000%20Nanterre",
     "lien_avis_google": null,
     "instagram": null,
     "facebook": null,
@@ -119,9 +119,12 @@
   },
 
   "mentions_legales": {
-    "raison_sociale": null,
-    "forme_juridique": null,
-    "siret": null,
+    "raison_sociale": "Les Douceurs de Nanterre",
+    "forme_juridique": "SAS",
+    "capital": null,
+    "_capital": "Capital social en euros, ex. : 1 000",
+    "siren": "821 634 516",
+    "rcs": "RCS Nanterre",
     "responsable_publication": null,
     "email": null
   }
