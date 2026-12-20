@@ -770,6 +770,7 @@ def fichiers_annexes():
         fichiers["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
     fichiers["robots.txt"] = robots
+    fichiers[".nojekyll"] = ""  # GitHub Pages sert les fichiers tels quels, sans passer par Jekyll
     cname = os.path.join(ICI, "CNAME")
     if DOMAINE:
         fichiers["CNAME"] = DOMAINE + "\n"

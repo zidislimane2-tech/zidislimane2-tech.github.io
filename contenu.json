@@ -3,7 +3,7 @@
   "boulangerie": {
     "nom": "Les Douceurs de Nanterre",
     "nom_court": "LDN",
-    "url_site": "https://zidislimane2-tech.github.io/site-boulangerie/",
+    "url_site": "https://zidislimane2-tech.github.io/",
     "domaine": null,
     "_domaine": "Nom de domaine acheté, sans https (ex. lesdouceursdenanterre.fr). Une fois rempli, le site l'utilise partout et le fichier CNAME pour GitHub Pages est créé.",
     "google_verification": null,

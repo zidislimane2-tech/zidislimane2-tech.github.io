@@ -22,8 +22,9 @@ Les animations déjà compilées sont dans `assets/js/` : inutile de les recompi
 
 ## Mise en ligne
 
-GitHub Pages, branche `main`, dossier racine (`/`). Le dépôt doit être public.
-Adresse : https://zidislimane2-tech.github.io/site-boulangerie/
+Dépôt public `zidislimane2-tech/zidislimane2-tech.github.io` : GitHub Pages publie automatiquement
+la branche `main` (dossier racine).
+Adresse : https://zidislimane2-tech.github.io/
 
 ### Nom de domaine
 
