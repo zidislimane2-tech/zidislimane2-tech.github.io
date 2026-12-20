@@ -15,7 +15,12 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 C = json.load(open(os.path.join(ICI, "contenu.json"), encoding="utf-8"))
 B = C["boulangerie"]
 N = C["noel"]
-URL_SITE = (B.get("url_site") or "").rstrip("/") + "/" if B.get("url_site") else ""
+DOMAINE = (B.get("domaine") or "").strip().removeprefix("https://").removeprefix("http://").strip("/")
+if DOMAINE:
+    URL_SITE = f"https://{DOMAINE}/"
+else:
+    URL_SITE = (B.get("url_site") or "").rstrip("/") + "/" if B.get("url_site") else ""
+PAGES = {"index": "", "legal": "mentions-legales.html"}
 ANNEE = date.today().year
 
 
@@ -172,6 +177,19 @@ def surtitre(texte):
 
 # ---------- tête et en-tête ----------
 
+def adresse_canonique(page):
+    """Adresse officielle de la page (Google, partages) et vérification Search Console."""
+    lignes = ""
+    if URL_SITE and page in PAGES:
+        url = URL_SITE + PAGES[page]
+        lignes += f'<link rel="canonical" href="{e(url)}">\n<meta property="og:url" content="{e(url)}">\n'
+    if page == "404":
+        lignes += '<meta name="robots" content="noindex">\n'
+    if B.get("google_verification") and page == "index":
+        lignes += f'<meta name="google-site-verification" content="{e(B["google_verification"])}">\n'
+    return lignes
+
+
 def tete(titre, description, page="index"):
     ld = {
         "@context": "https://schema.org",
@@ -202,7 +220,7 @@ def tete(titre, description, page="index"):
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{f'<base href="{e(URL_SITE)}">' + chr(10) if page == "404" and URL_SITE else ""}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(titre)}</title>
 <meta name="description" content="{e(description)}">
 <meta name="theme-color" content="#14100d">
@@ -213,7 +231,7 @@ def tete(titre, description, page="index"):
 <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 {precharge}
 <link rel="stylesheet" href="assets/style.css?v={V_CSS}">
-<meta property="og:type" content="website">
+{adresse_canonique(page)}<meta property="og:type" content="website">
 <meta property="og:title" content="{e(titre)}">
 <meta property="og:description" content="{e(description)}">
 <meta property="og:image" content="{URL_SITE}assets/partage.jpg">
@@ -728,12 +746,46 @@ def page_mentions():
     return tete(f"Mentions légales – {B['nom']}", f"Mentions légales du site de {B['nom']}, boulangerie à Nanterre.", "legal") + corps + pied("legal")
 
 
+def page_404():
+    corps = f'''{entete("legal")}
+<main id="contenu" class="legal introuvable" data-theme="clair">
+  <div class="conteneur texte-legal">
+    <p class="surtitre"><span class="surtitre-trait"></span>Erreur 404</p>
+    <h1>Cette page s'est envolée…</h1>
+    <p>Comme le dernier croissant du matin, la page que vous cherchez n'est plus là.</p>
+    <p><a class="btn btn-encre" href="index.html"><span>Retour à l'accueil</span></a></p>
+  </div>
+</main>'''
+    return tete(f"Page introuvable – {B['nom']}", f"Page introuvable sur le site de {B['nom']}.", "404") + corps + pied("legal")
+
+
+def fichiers_annexes():
+    """robots.txt, sitemap.xml et CNAME (nom de domaine pour GitHub Pages)."""
+    fichiers = {}
+    robots = "User-agent: *\nAllow: /\n"
+    if URL_SITE:
+        robots += f"\nSitemap: {URL_SITE}sitemap.xml\n"
+        jour = date.today().isoformat()
+        urls = "".join(f"  <url><loc>{URL_SITE}{chemin}</loc><lastmod>{jour}</lastmod></url>\n" for chemin in PAGES.values())
+        fichiers["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+    fichiers["robots.txt"] = robots
+    cname = os.path.join(ICI, "CNAME")
+    if DOMAINE:
+        fichiers["CNAME"] = DOMAINE + "\n"
+    elif os.path.exists(cname):
+        os.remove(cname)
+    return fichiers
+
+
 def main():
-    for nom, contenu in (("index.html", page_accueil()), ("mentions-legales.html", page_mentions())):
+    pages = {"index.html": page_accueil(), "mentions-legales.html": page_mentions(), "404.html": page_404()}
+    pages.update(fichiers_annexes())
+    for nom, contenu in pages.items():
         with open(os.path.join(ICI, nom), "w", encoding="utf-8") as f:
             f.write(contenu)
     restants = page_accueil().count('class="todo"')
-    print(f"Site généré : index.html, mentions-legales.html ({restants} éléments encore à compléter sur l'accueil)")
+    print(f"Site généré : {', '.join(pages)} ({restants} éléments encore à compléter sur l'accueil)")
 
 
 if __name__ == "__main__":

@@ -24,7 +24,23 @@ Les animations déjà compilées sont dans `assets/js/` : inutile de les recompi
 
 GitHub Pages, branche `main`, dossier racine (`/`). Le dépôt doit être public.
 Adresse : https://zidislimane2-tech.github.io/site-boulangerie/
-(à changer dans `boulangerie.url_site` si un nom de domaine est ajouté).
+
+### Nom de domaine
+
+1. Acheter le domaine (ex. `lesdouceursdenanterre.fr`) chez un bureau d'enregistrement.
+2. Le renseigner dans `contenu.json` (`boulangerie.domaine`), puis `python3 build.py` :
+   le fichier `CNAME`, les adresses officielles des pages, `sitemap.xml` et `robots.txt` sont mis à jour.
+3. Chez le bureau d'enregistrement, zone DNS du domaine :
+   - 4 enregistrements `A` pour le domaine nu : `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` ;
+   - 1 enregistrement `CNAME` pour `www` : `zidislimane2-tech.github.io.`
+4. GitHub, Settings → Pages : saisir le domaine dans *Custom domain*, puis cocher *Enforce HTTPS*
+   quand GitHub le propose.
+
+### Google
+
+- `boulangerie.lien_avis_google` : lien court « Demander des avis » de la fiche Google, utilisé par le bouton « Nous noter sur Google ».
+- `boulangerie.google_verification` : code de vérification Google Search Console (balise HTML).
+- Plan du site à déclarer dans Search Console : `sitemap.xml`.
 
 ## Animations (JavaScript)
 

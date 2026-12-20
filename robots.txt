@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://zidislimane2-tech.github.io/site-boulangerie/sitemap.xml
