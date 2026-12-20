@@ -1,6 +1,5 @@
 {
   "_aide": "Tout le texte du site est ici. Une valeur null s'affiche « à compléter » sur le site. Après modification : python3 build.py",
-
   "boulangerie": {
     "nom": "Les Douceurs de Nanterre",
     "nom_court": "LDN",
@@ -15,13 +14,34 @@
     "whatsapp": null,
     "_whatsapp": "Mettre true si le même numéro répond sur WhatsApp",
     "horaires": [
-      {"jours": "Lundi", "heures": "Fermé"},
-      {"jours": "Mardi", "heures": "6h30 – 20h30"},
-      {"jours": "Mercredi", "heures": "6h30 – 20h30"},
-      {"jours": "Jeudi", "heures": "6h30 – 20h30"},
-      {"jours": "Vendredi", "heures": "6h30 – 20h30"},
-      {"jours": "Samedi", "heures": "6h30 – 20h30"},
-      {"jours": "Dimanche", "heures": "6h30 – 20h30"}
+      {
+        "jours": "Lundi",
+        "heures": "Fermé"
+      },
+      {
+        "jours": "Mardi",
+        "heures": "6h30 – 20h30"
+      },
+      {
+        "jours": "Mercredi",
+        "heures": "6h30 – 20h30"
+      },
+      {
+        "jours": "Jeudi",
+        "heures": "6h30 – 20h30"
+      },
+      {
+        "jours": "Vendredi",
+        "heures": "6h30 – 20h30"
+      },
+      {
+        "jours": "Samedi",
+        "heures": "6h30 – 20h30"
+      },
+      {
+        "jours": "Dimanche",
+        "heures": "6h30 – 20h30"
+      }
     ],
     "_horaires": "Exemple : \"6h30 – 20h00\" ou \"Fermé\"",
     "lien_google_maps": "https://www.google.com/maps/search/?api=1&query=Les%20Douceurs%20de%20Nanterre%2C%2045%20avenue%20de%20la%20Commune%20de%20Paris%2C%2092000%20Nanterre",
@@ -30,7 +50,41 @@
     "facebook": null,
     "tiktok": null
   },
-
+  "manifeste": {
+    "_aide": "Les mots entre crochets affichent une petite photo dans le texte : [croissant], [ble], [fraisier]",
+    "texte": "Depuis plus de dix ans, au cœur de Nanterre, nous pétrissons [ble] façonnons et cuisons chaque jour. Des viennoiseries dorées [croissant] aux pâtisseries fines [fraisier] tout ce que vous trouvez au comptoir est préparé avec soin, pour vous."
+  },
+  "parcours": {
+    "_a_valider": "Texte de départ, à adapter à votre façon de travailler",
+    "titre": "Du grain au pain",
+    "chapitres": [
+      {
+        "titre": "Le blé",
+        "texte": "Tout commence dans les champs, avec de beaux épis dorés gorgés de soleil.",
+        "video": "chapitre-ble"
+      },
+      {
+        "titre": "Le grain",
+        "texte": "Moulu en farine, le grain devient la base de tout : pains, viennoiseries et pâtisseries.",
+        "video": "chapitre-grain"
+      },
+      {
+        "titre": "Le pétrissage",
+        "texte": "Chaque jour, la pâte est pétrie, puis façonnée avec soin, sans se presser.",
+        "video": "chapitre-petrissage"
+      },
+      {
+        "titre": "La cuisson",
+        "texte": "Au four, la croûte dore et chante. L'odeur du pain chaud envahit la boutique.",
+        "video": "chapitre-cuisson"
+      },
+      {
+        "titre": "Le partage",
+        "texte": "Il ne reste plus qu'à vous les offrir, encore tièdes, au comptoir.",
+        "video": "chapitre-partage"
+      }
+    ]
+  },
   "histoire": {
     "_a_valider": "Texte de départ à relire : année d'ouverture, fondateurs, anecdotes, farine utilisée…",
     "titre": "Plus de dix ans de douceurs à Nanterre",
@@ -40,12 +94,27 @@
       "Notre fierté, c'est vous : les habitués du petit-déjeuner, les étudiants du midi, les familles du dimanche. Merci de faire vivre la boutique depuis toutes ces années."
     ],
     "chiffres": [
-      {"valeur": 10, "suffixe": "+", "libelle": "années à Nanterre"},
-      {"valeur": 100, "suffixe": "+", "libelle": "pains, viennoiseries et pâtisseries"},
-      {"valeur": 1, "suffixe": "", "libelle": "boutique, au cœur du quartier"}
+      {
+        "valeur": 10,
+        "suffixe": "+",
+        "libelle": "années à Nanterre"
+      },
+      {
+        "valeur": 100,
+        "suffixe": "+",
+        "libelle": "pains, viennoiseries et pâtisseries"
+      },
+      {
+        "valeur": 6,
+        "suffixe": "/7",
+        "libelle": "jours, du mardi au dimanche"
+      },
+      {
+        "texte": "6h30",
+        "libelle": "ouverture chaque matin"
+      }
     ]
   },
-
   "noel": {
     "actif": true,
     "titre": "Noël chez LDN",
@@ -59,23 +128,53 @@
         "description": "Chocolat fondant et fine poudre de cacao, la bûche de tradition.",
         "photo": "assets/img/detoures/buche-chocolat.webp",
         "_a_confirmer": "Parfum, description et tailles à confirmer",
-        "tailles": [{"parts": 4, "prix": null}, {"parts": 6, "prix": null}, {"parts": 8, "prix": null}]
+        "tailles": [
+          {
+            "parts": 4,
+            "prix": null
+          },
+          {
+            "parts": 6,
+            "prix": null
+          },
+          {
+            "parts": 8,
+            "prix": null
+          }
+        ]
       },
       {
         "nom": "Entremets chocolat-noisette",
         "description": "Glaçage chocolat aux éclats de noisettes, noisettes torréfiées.",
         "photo": "assets/img/detoures/entremets-chocolat-noisette.webp",
-        "tailles": [{"parts": 6, "prix": null}, {"parts": 8, "prix": null}]
+        "tailles": [
+          {
+            "parts": 6,
+            "prix": null
+          },
+          {
+            "parts": 8,
+            "prix": null
+          }
+        ]
       },
       {
         "nom": "Fraisier",
         "description": "Biscuit moelleux, crème vanille, fraises fraîches et fruits rouges.",
         "photo": "assets/img/detoures/fraisier-entier.webp",
-        "tailles": [{"parts": 6, "prix": null}, {"parts": 8, "prix": null}]
+        "tailles": [
+          {
+            "parts": 6,
+            "prix": null
+          },
+          {
+            "parts": 8,
+            "prix": null
+          }
+        ]
       }
     ]
   },
-
   "galettes": {
     "actif": true,
     "titre": "Les galettes des rois arrivent",
@@ -84,40 +183,118 @@
     "_date": "Exemple : \"à partir du 2 janvier\"",
     "photo": "assets/img/photos/galettes-des-rois.webp"
   },
-
   "incontournables": [
-    {"nom": "Croissant", "texte": "Feuilleté, doré, croustillant.", "image": "croissant"},
-    {"nom": "Pain au chocolat", "texte": "Deux barres de chocolat, le classique.", "image": "pain-au-chocolat"},
-    {"nom": "Pain aux raisins", "texte": "Crème pâtissière et raisins moelleux.", "image": "pain-aux-raisins"},
-    {"nom": "Chausson aux pommes", "texte": "Compote de pommes, feuilletage rayé.", "image": "chausson-aux-pommes"},
-    {"nom": "Fraisier", "texte": "Fraises fraîches, crème vanille.", "image": "fraisier"},
-    {"nom": "Tartelette fraise", "texte": "Sablé, crème et fraises du jour.", "image": "tartelette-fraise"},
-    {"nom": "Paris-Brest", "texte": "Pâte à choux, crème pralinée, noisettes.", "image": "paris-brest"},
-    {"nom": "Religieuse café", "texte": "Choux garnis, glaçage au café.", "image": "religieuse-cafe"},
-    {"nom": "Religieuse chocolat", "texte": "Choux garnis, glaçage chocolat.", "image": "religieuse-chocolat"},
-    {"nom": "Cookie", "texte": "Gourmand, cacahuète et chocolat.", "image": "cookie"}
+    {
+      "nom": "Croissant",
+      "texte": "Feuilleté, doré, croustillant.",
+      "image": "croissant"
+    },
+    {
+      "nom": "Pain au chocolat",
+      "texte": "Deux barres de chocolat, le classique.",
+      "image": "pain-au-chocolat"
+    },
+    {
+      "nom": "Pain aux raisins",
+      "texte": "Crème pâtissière et raisins moelleux.",
+      "image": "pain-aux-raisins"
+    },
+    {
+      "nom": "Chausson aux pommes",
+      "texte": "Compote de pommes, feuilletage rayé.",
+      "image": "chausson-aux-pommes"
+    },
+    {
+      "nom": "Fraisier",
+      "texte": "Fraises fraîches, crème vanille.",
+      "image": "fraisier"
+    },
+    {
+      "nom": "Tartelette fraise",
+      "texte": "Sablé, crème et fraises du jour.",
+      "image": "tartelette-fraise"
+    },
+    {
+      "nom": "Paris-Brest",
+      "texte": "Pâte à choux, crème pralinée, noisettes.",
+      "image": "paris-brest"
+    },
+    {
+      "nom": "Religieuse café",
+      "texte": "Choux garnis, glaçage au café.",
+      "image": "religieuse-cafe"
+    },
+    {
+      "nom": "Religieuse chocolat",
+      "texte": "Choux garnis, glaçage chocolat.",
+      "image": "religieuse-chocolat"
+    },
+    {
+      "nom": "Cookie",
+      "texte": "Gourmand, cacahuète et chocolat.",
+      "image": "cookie"
+    }
   ],
-
   "vitrine": [
-    {"titre": "Viennoiseries", "texte": "Croissants, pains au chocolat, pains aux raisins, chaussons aux pommes.", "photo": "croissants"},
-    {"titre": "Pâtisseries", "texte": "Fraisiers, tartelettes aux fruits, Paris-Brest, religieuses.", "photo": "fraisiers"},
-    {"titre": "Éclairs", "texte": "Café, chocolat, pistache, spéculoos.", "photo": "eclairs"},
-    {"titre": "Tartelettes", "texte": "Fraises et framboises fraîches sur sablé.", "photo": "tartelettes"},
-    {"titre": "Gâteaux entiers", "texte": "Fraisier, entremets chocolat-noisette, tarte aux framboises.", "photo": "fraisier-entier"},
-    {"titre": "Brioches", "texte": "Pains au lait, brioches tressées, aux pépites de chocolat.", "photo": "brioches"},
-    {"titre": "Gourmandises", "texte": "Cookies, gâteaux en boîte bois, fruits en trompe-l'œil.", "photo": "gateaux-boite"},
-    {"titre": "Galettes des rois", "texte": "Pour l'Épiphanie, en individuel ou à partager.", "photo": "galettes-des-rois"}
+    {
+      "titre": "Viennoiseries",
+      "texte": "Croissants, pains au chocolat, pains aux raisins, chaussons aux pommes.",
+      "photo": "stock/viennoiseries-croissants"
+    },
+    {
+      "titre": "Pâtisseries",
+      "texte": "Fraisiers, Paris-Brest, religieuses, tartelettes aux fruits.",
+      "photo": "stock/fraises-creme"
+    },
+    {
+      "titre": "Tartes aux fruits",
+      "texte": "Framboises, fraises et fruits de saison sur pâte sablée.",
+      "photo": "stock/tarte-framboises-sucre"
+    },
+    {
+      "titre": "Entremets",
+      "texte": "Chocolat-noisette, fraisier, gâteaux entiers à partager.",
+      "photo": "stock/entremets-chocolat"
+    },
+    {
+      "titre": "Éclairs",
+      "texte": "Café, chocolat, pistache, spéculoos.",
+      "photo": "photos/eclairs",
+      "maison": true
+    },
+    {
+      "titre": "Brioches",
+      "texte": "Pains au lait, brioches tressées, aux pépites de chocolat.",
+      "photo": "stock/brioche-sucre"
+    },
+    {
+      "titre": "Pains",
+      "texte": "Baguettes, pains de campagne et spéciaux, chaque jour.",
+      "photo": "stock/pain-mie"
+    },
+    {
+      "titre": "Galettes des rois",
+      "texte": "Pour l'Épiphanie, en individuel ou à partager.",
+      "photo": "photos/galettes-des-rois",
+      "maison": true
+    }
   ],
-
   "formules": {
     "_a_confirmer": "Lu sur l'ardoise en boutique : vérifier le contenu et les prix",
     "titre": "Le midi, nos formules",
     "liste": [
-      {"nom": "Formule « Nanterre »", "detail": "Un sandwich au choix, une pâtisserie au choix et une boisson.", "prix": null},
-      {"nom": "Formule « Douceur »", "detail": "Un sandwich au choix, une tartelette ou une douceur au choix et une boisson.", "prix": null}
+      {
+        "nom": "Formule « Nanterre »",
+        "detail": "Un sandwich au choix, une pâtisserie au choix et une boisson.",
+        "prix": null
+      },
+      {
+        "nom": "Formule « Douceur »",
+        "detail": "Un sandwich au choix, une tartelette ou une douceur au choix et une boisson.",
+        "prix": null
+      }
     ]
   },
-
   "mentions_legales": {
     "raison_sociale": "Les Douceurs de Nanterre",
     "forme_juridique": "SAS",
@@ -127,5 +304,58 @@
     "rcs": "RCS Nanterre",
     "responsable_publication": null,
     "email": null
+  },
+  "credits_medias": {
+    "_aide": "Vidéos et photos d'illustration libres de droit (licence gratuite Mixkit), à remplacer par vos propres photos",
+    "mixkit": [
+      [
+        21057,
+        "Farine saupoudrée sur une pâte"
+      ],
+      [
+        8864,
+        "Main dans les blés au coucher du soleil"
+      ],
+      [
+        48769,
+        "Mains pleines de grains de blé"
+      ],
+      [
+        42467,
+        "Mains d'un boulanger pétrissant la pâte"
+      ],
+      [
+        6787,
+        "Pains qui gonflent dans le four"
+      ],
+      [
+        29330,
+        "Viennoiseries tout juste sorties du four"
+      ],
+      [
+        13207,
+        "Boules de Noël dorées"
+      ],
+      [
+        26707,
+        "Dessert aux fraises"
+      ],
+      [
+        48740,
+        "Sucre glace sur une tarte aux framboises"
+      ],
+      [
+        41114,
+        "Gâteau au chocolat"
+      ],
+      [
+        26329,
+        "Brioche au sucre"
+      ],
+      [
+        29357,
+        "Mie de pain"
+      ]
+    ]
   }
 }

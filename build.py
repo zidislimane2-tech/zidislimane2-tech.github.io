@@ -2,6 +2,7 @@
 
 Usage : python3 build.py
 Aucune dépendance : Python 3 suffit. Les fichiers générés sont publiés tels quels par GitHub Pages.
+Les animations (assets/js/) sont déjà compilées ; pour les modifier, voir js/ et le README.
 """
 import html
 import json
@@ -16,8 +17,19 @@ B = C["boulangerie"]
 N = C["noel"]
 URL_SITE = (B.get("url_site") or "").rstrip("/") + "/" if B.get("url_site") else ""
 ANNEE = date.today().year
-VERSION = str(int(os.path.getmtime(os.path.join(ICI, "assets", "style.css")))) if os.path.exists(
-    os.path.join(ICI, "assets", "style.css")) else "1"
+
+
+def version(*chemins):
+    t = 0
+    for c in chemins:
+        p = os.path.join(ICI, c)
+        if os.path.exists(p):
+            t = max(t, int(os.path.getmtime(p)))
+    return str(t or 1)
+
+
+V_CSS = version("assets/style.css")
+V_JS = version("assets/js/main.js")
 
 
 # ---------- petits outils ----------
@@ -25,7 +37,8 @@ VERSION = str(int(os.path.getmtime(os.path.join(ICI, "assets", "style.css")))) i
 def e(s):
     """Échappe le texte et ajoute les espaces insécables de la typographie française."""
     t = html.escape(str(s), quote=True)
-    for avant, apres in (("« ", "«&nbsp;"), (" »", "&nbsp;»"), (" :", "&nbsp;:"), (" !", "&nbsp;!"), (" ?", "&nbsp;?"), (" ;", "&nbsp;;")):
+    for avant, apres in (("« ", "«&nbsp;"), (" »", "&nbsp;»"), (" :", "&nbsp;:"), (" !", "&nbsp;!"),
+                         (" ?", "&nbsp;?"), (" ;", "&nbsp;;")):
         t = t.replace(avant, apres)
     return t
 
@@ -36,6 +49,22 @@ def todo(texte="à compléter"):
 
 def val(v, texte="à compléter"):
     return e(v) if v not in (None, "") else todo(texte)
+
+
+def svg_fichier(chemin, classe="", deco=False):
+    """Insère un SVG du dossier assets (pour pouvoir l'animer). deco=True : décoratif, ignoré par les lecteurs d'écran."""
+    s = open(os.path.join(ICI, chemin), encoding="utf-8").read()
+    s = re.sub(r"<\?xml.*?\?>", "", s).strip()
+    s = re.sub(r'\s(width|height)="[^"]*"', "", s.split(">", 1)[0], count=2) + ">" + s.split(">", 1)[1]
+    if deco:
+        s = re.sub(r"<title>.*?</title>", "", s)
+        s = re.sub(r'\srole="img"', "", s)
+        s = re.sub(r'\saria-label="[^"]*"', "", s)
+        s = s.replace("<svg ", '<svg aria-hidden="true" focusable="false" ', 1)
+    if classe:
+        s = s.replace("<svg ", f'<svg class="{classe}" ', 1) if 'class="' not in s[:200] else \
+            re.sub(r'class="([^"]*)"', lambda m: f'class="{m.group(1)} {classe}"', s, count=1)
+    return s
 
 
 def tel_international(numero):
@@ -76,19 +105,32 @@ def prix(p):
     return f"{p:.2f}".replace(".", ",") + " €"
 
 
-JOURS_SCHEMA = {"Lundi": "Mo", "Mardi": "Tu", "Mercredi": "We", "Jeudi": "Th",
-                "Vendredi": "Fr", "Samedi": "Sa", "Dimanche": "Su"}
+JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
+JOURS_SCHEMA = dict(zip(JOURS, ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]))
+RE_CRENEAU = re.compile(r"(\d{1,2})h(\d{2})?\s*[–-]\s*(\d{1,2})h(\d{2})?")
+
+
+def creneaux(heures):
+    return [(int(a) * 60 + int(b or 0), int(c) * 60 + int(d or 0)) for a, b, c, d in RE_CRENEAU.findall(heures or "")]
 
 
 def horaires_schema():
     """« 6h30 – 20h30 » → « Tu 06:30-20:30 » pour Google ; « Fermé » est ignoré."""
     sortie = []
     for h in B["horaires"]:
-        creneaux = re.findall(r"(\d{1,2})h(\d{2})?\s*[–-]\s*(\d{1,2})h(\d{2})?", h.get("heures") or "")
         jour = JOURS_SCHEMA.get(h["jours"])
-        for a, b, c, d in creneaux if jour else []:
-            sortie.append(f"{jour} {int(a):02d}:{b or '00'}-{int(c):02d}:{d or '00'}")
+        for debut, fin in creneaux(h.get("heures")) if jour else []:
+            sortie.append(f"{jour} {debut // 60:02d}:{debut % 60:02d}-{fin // 60:02d}:{fin % 60:02d}")
     return sortie
+
+
+def horaires_js():
+    """Horaires pour le badge « ouvert / fermé » : un tableau par jour (0 = lundi)."""
+    tab = [[] for _ in range(7)]
+    for h in B["horaires"]:
+        if h["jours"] in JOURS:
+            tab[JOURS.index(h["jours"])] = creneaux(h.get("heures"))
+    return json.dumps(tab)
 
 
 def adresse_complete():
@@ -102,11 +144,10 @@ ICONES = {
     "wa": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7a11.3 11.3 0 0 1-4.4-3.9 5 5 0 0 1-1-2.7 2.9 2.9 0 0 1 .9-2.2.9.9 0 0 1 .7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6a8 8 0 0 0 1.5 1.8 7.2 7.2 0 0 0 2.1 1.3c.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3a2.3 2.3 0 0 1-.2 1z"/></svg>',
     "pin": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
     "etoile": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.6 1.4 6.6L12 17.3l-5.9 3.3 1.4-6.6-5-4.6 6.6-.7z"/></svg>',
-    "horloge": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.4 3.5 2.1-.8 1.3L11 13V6h2z"/></svg>',
     "fleche": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l7 7-7 7-1.4-1.4 4.6-4.6H4v-2h12.2l-4.6-4.6z"/></svg>',
+    "gauche": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7 1.4-1.4L7.8 13H20v-2H7.8l4.6-4.6z"/></svg>',
+    "epi": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V9M12 9c-2.2-1-3-3-3-5 2 .6 3 2.2 3 5zm0 0c2.2-1 3-3 3-5-2 .6-3 2.2-3 5zm0 4c-2.4-.8-3.6-2.6-3.8-4.6 2.2.4 3.4 2 3.8 4.6zm0 0c2.4-.8 3.6-2.6 3.8-4.6-2.2.4-3.4 2-3.8 4.6zm0 4c-2.4-.8-3.6-2.6-3.8-4.6 2.2.4 3.4 2 3.8 4.6zm0 0c2.4-.8 3.6-2.6 3.8-4.6-2.2.4-3.4 2-3.8 4.6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
 }
-
-ETOILE = '<i class="etoile" aria-hidden="true"></i>'
 
 
 def message_commande(nom):
@@ -116,16 +157,20 @@ def message_commande(nom):
 
 def boutons_contact(message="", classe=""):
     wa = lien_whatsapp(message)
-    html_wa = (f'<a class="btn btn-wa" href="{e(wa)}" target="_blank" rel="noopener">{ICONES["wa"]}<span>WhatsApp</span></a>'
+    html_wa = (f'<a class="btn btn-wa" href="{e(wa)}" target="_blank" rel="noopener" data-aimant>{ICONES["wa"]}<span>WhatsApp</span></a>'
                if wa else "")
     return f'''<div class="boutons {classe}">
-  <a class="btn btn-bordeaux" href="{e(lien_sms(message))}">{ICONES["sms"]}<span>Commander par SMS</span></a>
+  <a class="btn btn-or" href="{e(lien_sms(message))}" data-aimant>{ICONES["sms"]}<span>Commander par SMS</span></a>
   {html_wa}
-  <a class="btn btn-contour" href="{e(lien_tel())}">{ICONES["tel"]}<span>Appeler</span></a>
+  <a class="btn btn-contour" href="{e(lien_tel())}" data-aimant>{ICONES["tel"]}<span>Appeler</span></a>
 </div>'''
 
 
-# ---------- morceaux de page ----------
+def surtitre(texte):
+    return f'<p class="surtitre"><span class="surtitre-trait"></span>{e(texte)}</p>'
+
+
+# ---------- tête et en-tête ----------
 
 def tete(titre, description, page="index"):
     ld = {
@@ -135,6 +180,8 @@ def tete(titre, description, page="index"):
         "alternateName": B.get("nom_court"),
         "description": B.get("presentation"),
         "slogan": B.get("accroche"),
+        "url": URL_SITE or None,
+        "image": (URL_SITE + "assets/partage.jpg") if URL_SITE else None,
         "address": {
             "@type": "PostalAddress",
             "streetAddress": B.get("adresse"),
@@ -150,20 +197,22 @@ def tete(titre, description, page="index"):
     }
     ld["address"] = {k: v for k, v in ld["address"].items() if v}
     ld = {k: v for k, v in ld.items() if v}
+    precharge = ('<link rel="preload" href="assets/video/accueil-farine.webp" as="image">' if page == "index" else "")
     return f'''<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(titre)}</title>
 <meta name="description" content="{e(description)}">
-<meta name="theme-color" content="#fbf8f3">
+<meta name="theme-color" content="#14100d">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v={VERSION}">
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+{precharge}
+<link rel="stylesheet" href="assets/style.css?v={V_CSS}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{e(titre)}">
 <meta property="og:description" content="{e(description)}">
@@ -173,92 +222,203 @@ def tete(titre, description, page="index"):
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="fr_FR">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-<script>document.documentElement.classList.add("js")</script>
+<script>(function(d){{d.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches){{d.classList.add("anime");setTimeout(function(){{if(!window.LDN_OK)d.classList.remove("anime")}},4000)}}}})(document.documentElement)</script>
 </head>
 <body class="page-{page}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
 '''
 
 
-def entete():
-    annonce = ""
-    if N.get("actif"):
-        limite = f" avant le {e(N['date_limite'])}" if N.get("date_limite") else ""
-        annonce = (f'<div class="annonce"><a href="index.html#noel">{ETOILE}<span>Bûches de Noël : '
-                   f'commandez{limite}</span><span class="annonce-fleche">{ICONES["fleche"]}</span></a></div>')
-    return f'''{annonce}
-<header class="entete">
-  <div class="conteneur entete-in">
-    <a class="marque" href="index.html" aria-label="{e(B["nom"])}, accueil">
-      <img src="assets/logo/monogramme-ldn.svg" alt="" width="48" height="48">
+def calques():
+    """Écran d'ouverture, grain photo, curseur et barre de progression."""
+    return f'''<div class="intro" aria-hidden="true">
+  <div class="intro-fond"></div>
+  <div class="intro-centre">
+    {svg_fichier("assets/logo/monogramme-ldn.svg", "intro-logo", deco=True)}
+    <p class="intro-texte"><span>Boulangerie</span><span>·</span><span>Pâtisserie</span><span>·</span><span>Nanterre</span></p>
+    <div class="intro-barre"><span></span></div>
+  </div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="curseur" aria-hidden="true"><span class="curseur-anneau"><span class="curseur-texte"></span></span><span class="curseur-point"></span></div>
+<div class="progression" aria-hidden="true"><span></span></div>'''
+
+
+def liens_menu():
+    liens = [("#noel", "Noël")] if N.get("actif") else []
+    liens += [("#savoir-faire", "Savoir-faire"), ("#incontournables", "Nos douceurs"),
+              ("#histoire", "Notre histoire"), ("#vitrine", "La vitrine"), ("#infos", "Infos")]
+    return liens
+
+
+def entete(page="index"):
+    pref = "" if page == "index" else "index.html"
+    nav = "".join(f'<a href="{pref}{h}" data-curseur="lien">{e(t)}</a>' for h, t in liens_menu())
+    grands = "".join(
+        f'<li><a href="{pref}{h}"><span class="menu-num">{i + 1:02d}</span><span class="menu-mot">{e(t)}</span></a></li>'
+        for i, (h, t) in enumerate(liens_menu()))
+    cta_lien = f"{pref}#noel" if N.get("actif") else lien_tel()
+    cta_txt = "Commander" if N.get("actif") else "Appeler"
+    return f'''<header class="entete">
+  <div class="entete-in">
+    <a class="marque" href="{pref or "#accueil"}" aria-label="{e(B["nom"])}, accueil" data-curseur="lien">
+      {svg_fichier("assets/logo/monogramme-ldn.svg", "marque-logo", deco=True)}
       <span class="marque-texte"><span class="marque-nom">{e(B["nom"])}</span><span class="marque-sous">Boulangerie · Pâtisserie</span></span>
     </a>
-    <nav class="menu" aria-label="Menu principal">
-      {'<a href="index.html#noel">Noël</a>' if N.get("actif") else ""}
-      <a href="index.html#histoire">Notre histoire</a>
-      <a href="index.html#incontournables">Nos douceurs</a>
-      <a href="index.html#vitrine">La vitrine</a>
-      <a href="index.html#infos">Infos</a>
-    </nav>
-    <a class="btn btn-bordeaux btn-petit" href="{e(lien_tel())}">{ICONES["tel"]}<span>Appeler</span></a>
+    <nav class="menu" aria-label="Menu principal">{nav}</nav>
+    <a class="btn btn-entete" href="{e(cta_lien)}" data-aimant><span>{cta_txt}</span></a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu-plein" aria-label="Ouvrir le menu"><span></span><span></span></button>
   </div>
-</header>'''
+</header>
+<div class="menu-plein" id="menu-plein" aria-hidden="true">
+  <div class="menu-plein-fond"></div>
+  <nav class="menu-plein-in" aria-label="Menu">
+    <ul>{grands}</ul>
+    <div class="menu-plein-infos">
+      <p>{e(adresse_complete())}</p>
+      <p class="statut" data-statut>Horaires&nbsp;: voir la section Infos</p>
+    </div>
+  </nav>
+</div>'''
 
+
+# ---------- sections ----------
 
 def hero():
-    flottants = [
-        ("croissant", "f1", 0.9), ("fraisier", "f2", 0.6), ("pain-aux-raisins", "f3", 1.1),
-        ("religieuse-cafe", "f4", 0.5), ("tartelette-fraise", "f5", 0.75),
-    ]
-    imgs = "\n      ".join(
-        f'<div class="flottant {c}" data-profondeur="{p}"><img src="assets/img/detoures/{n}.webp" alt="" width="380" height="380"></div>'
-        for n, c, p in flottants
-    )
-    cta = ('<a class="btn btn-bordeaux btn-grand" href="#noel">Commander ma bûche</a>' if N.get("actif")
-           else '<a class="btn btn-bordeaux btn-grand" href="#incontournables">Nos douceurs</a>')
-    return f'''<section class="hero" id="accueil">
-  <div class="briques" aria-hidden="true"></div>
-  <div class="conteneur hero-in">
-    <div class="hero-texte">
-      <p class="script ecriture">Les Douceurs de Nanterre…</p>
-      <h1 class="hero-titre"><span class="ligne"><span>Du bon grain</span></span> <span class="ligne"><span>au bon pain.</span></span></h1>
-      <p class="hero-intro apparait" style="--d:.9s">{e(B["presentation"])}</p>
-      <div class="boutons apparait" style="--d:1.05s">
-        {cta}
-        <a class="btn btn-contour btn-grand" href="#histoire">Notre histoire</a>
-      </div>
-    </div>
-    <div class="hero-scene" aria-hidden="true">
-      <div class="plat"></div>
-      <img class="anneau" src="assets/logo/anneau.svg" alt="" width="600" height="600">
-      <img class="centre" src="assets/logo/centre.svg" alt="" width="600" height="600">
-      {imgs}
+    cta = ('<a class="btn btn-or btn-grand" href="#noel" data-aimant><span>Commander ma bûche</span></a>' if N.get("actif")
+           else '<a class="btn btn-or btn-grand" href="#incontournables" data-aimant><span>Nos douceurs</span></a>')
+    anneau = "Boulangerie · Pâtisserie · Nanterre · Depuis plus de 10 ans · "
+    return f'''<section class="hero" id="accueil" data-theme="sombre">
+  <div class="hero-media">
+    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="assets/video/accueil-farine.webp" aria-hidden="true">
+      <source src="assets/video/accueil-farine.mp4" type="video/mp4">
+    </video>
+    <div class="hero-voile"></div>
+  </div>
+  <div class="hero-contenu">
+    <div class="hero-signature">{svg_fichier("assets/logo/ecrit-signature.svg", "ecrit-or", deco=True)}</div>
+    <h1 class="hero-titre" data-decoupe><span class="ligne">Du bon grain</span> <span class="ligne"><em>au bon pain.</em></span></h1>
+    <p class="hero-sous">{e(B["presentation"])}</p>
+    <div class="hero-actions">
+      {cta}
+      <a class="btn btn-verre btn-grand" href="#savoir-faire" data-aimant><span>Notre savoir-faire</span></a>
     </div>
   </div>
-  <a class="defiler" href="#{'noel' if N.get('actif') else 'histoire'}"><span>Défiler</span></a>
+  <div class="hero-badge" aria-hidden="true">
+    <svg viewBox="0 0 200 200"><defs><path id="cercle-badge" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+      <text><textPath href="#cercle-badge">{e(anneau * 2)}</textPath></text></svg>
+    <span class="hero-badge-centre">LDN</span>
+  </div>
+  <div class="hero-bas">
+    <a class="defiler" href="#manifeste" data-curseur="lien"><span class="defiler-ligne"></span><span>Défiler</span></a>
+    <p class="statut statut-clair" data-statut></p>
+  </div>
 </section>'''
 
 
-def bandeau():
-    noms = ["Croissant", "Fraisier", "Paris-Brest", "Éclair pistache", "Pain aux raisins", "Tartelette fraise",
-            "Religieuse café", "Baguette", "Galette des rois", "Cookie", "Chausson aux pommes", "Bûche de Noël"]
-    contenu = "".join(f"<span>{e(n)}</span>{ETOILE}" for n in noms)
-    return f'''<div class="bandeau" aria-hidden="true"><div class="bandeau-piste"><div>{contenu}</div><div>{contenu}</div></div></div>'''
+def section_manifeste():
+    M = C.get("manifeste") or {}
+    pastilles = {
+        "croissant": ("assets/img/detoures/croissant.webp", "un croissant doré"),
+        "ble": ("assets/video/chapitre-ble.webp", "des épis de blé"),
+        "fraisier": ("assets/img/detoures/fraisier.webp", "un fraisier"),
+    }
+    morceaux = []
+    for bout in re.split(r"(\[[a-z]+\])", M.get("texte", "")):
+        m = re.fullmatch(r"\[([a-z]+)\]", bout)
+        if m and m.group(1) in pastilles:
+            src, alt = pastilles[m.group(1)]
+            morceaux.append(f'<span class="pastille pastille-{m.group(1)}"><img src="{src}" alt="" loading="lazy"></span>')
+        else:
+            morceaux.append(" ".join(f'<span class="mot">{e(w)}</span>' for w in bout.split()))
+    return f'''<section class="manifeste" id="manifeste" data-theme="clair">
+  <div class="conteneur">
+    {surtitre("La maison")}
+    <p class="manifeste-texte">{" ".join(morceaux)}</p>
+    <div class="manifeste-signe">{svg_fichier("assets/logo/monogramme-ldn.svg", "manifeste-logo", deco=True)}</div>
+  </div>
+</section>'''
 
 
-def carte_gateau(g):
+def section_parcours():
+    P = C.get("parcours") or {}
+    ch = P.get("chapitres", [])
+    medias = "".join(
+        f'''<figure class="parcours-media" data-i="{i}">
+        <video muted loop playsinline preload="none" poster="assets/video/{c["video"]}.webp" aria-hidden="true"><source src="assets/video/{c["video"]}.mp4" type="video/mp4"></video>
+      </figure>''' for i, c in enumerate(ch))
+    chapitres = "".join(
+        f'''<article class="chapitre" data-i="{i}">
+          <span class="chapitre-num">{i + 1:02d}</span>
+          <h3>{e(c["titre"])}</h3>
+          <p>{e(c["texte"])}</p>
+        </article>''' for i, c in enumerate(ch))
+    reperes = "".join(f'<li><span>{i + 1:02d}</span><b>{e(c["titre"])}</b></li>' for i, c in enumerate(ch))
+    return f'''<section class="parcours" id="savoir-faire" data-theme="sombre" style="--n:{len(ch)}">
+  <div class="parcours-colle">
+    <div class="parcours-medias">{medias}</div>
+    <div class="parcours-voile"></div>
+    <div class="parcours-texte">
+      {surtitre("Notre savoir-faire")}
+      <h2 class="parcours-titre" data-decoupe>{e(P.get("titre", "Du grain au pain"))}</h2>
+      <div class="parcours-chapitres">{chapitres}</div>
+    </div>
+    <ol class="parcours-reperes" aria-hidden="true">{reperes}</ol>
+    <div class="parcours-jauge" aria-hidden="true"><span></span></div>
+  </div>
+</section>'''
+
+
+def section_incontournables():
+    items = C["incontournables"]
+    produits = "".join(
+        f'''<li class="produit" data-i="{i}">
+        <figure>
+          <div class="produit-ombre"></div>
+          <img src="assets/img/detoures/{e(p["image"])}.webp" alt="{e(p["nom"])}" loading="lazy" draggable="false">
+          <figcaption><strong>{e(p["nom"])}</strong> <span>{e(p["texte"])}</span></figcaption>
+        </figure>
+      </li>''' for i, p in enumerate(items))
+    return f'''<section class="carrousel" id="incontournables" data-theme="clair">
+  <div class="carrousel-colle">
+    <header class="carrousel-tete conteneur">
+      {surtitre("Chaque jour au comptoir")}
+      <h2 data-decoupe>Nos incontournables</h2>
+    </header>
+    <div class="carrousel-geant" aria-hidden="true"><span>{e(items[0]["nom"])}</span></div>
+    <div class="carrousel-scene" data-curseur="glisser">
+      <div class="carrousel-socle" aria-hidden="true"></div>
+      <ul class="carrousel-piste">{produits}</ul>
+    </div>
+    <div class="carrousel-pied conteneur">
+      <div class="carrousel-legende" aria-live="polite">
+        <span class="carrousel-num">01 <i>/ {len(items):02d}</i></span>
+        <h3>{e(items[0]["nom"])}</h3>
+        <p>{e(items[0]["texte"])}</p>
+      </div>
+      <div class="carrousel-nav">
+        <button type="button" class="rond" data-dir="-1" aria-label="Produit précédent" data-aimant>{ICONES["gauche"]}</button>
+        <button type="button" class="rond" data-dir="1" aria-label="Produit suivant" data-aimant>{ICONES["fleche"]}</button>
+      </div>
+    </div>
+    <p class="carrousel-note conteneur">Photos de nos produits, prises en boutique.</p>
+  </div>
+</section>'''
+
+
+def carte_gateau(g, i):
     tailles = "".join(
         f'<li><span>{t["parts"]} parts</span><span class="prix">{prix(t.get("prix"))}</span></li>'
         for t in g.get("tailles", [])
     )
-    photo = (f'<img src="{e(g["photo"])}" alt="{e(g["nom"])}" loading="lazy" width="760" height="630">'
-             if g.get("photo") else '<span class="photo-a-venir">Photo à venir</span>')
+    photo = (f'<img src="{e(g["photo"])}" alt="{e(g["nom"])}" loading="lazy">' if g.get("photo")
+             else '<span class="photo-a-venir">Photo à venir</span>')
     message = message_commande(g["nom"])
     wa = lien_whatsapp(message)
     bouton_wa = (f'<a class="btn btn-wa btn-petit" href="{e(wa)}" target="_blank" rel="noopener">{ICONES["wa"]}<span>WhatsApp</span></a>'
                  if wa else "")
-    return f'''<article class="gateau" data-revele>
-  <div class="gateau-photo">{photo}</div>
+    return f'''<article class="gateau" data-incline style="--i:{i}">
+  <div class="gateau-photo"><div class="gateau-halo"></div>{photo}</div>
   <div class="gateau-corps">
     <h3>{e(g["nom"])}</h3>
     <p>{val(g.get("description"), "description à venir")}</p>
@@ -274,51 +434,54 @@ def carte_gateau(g):
 def section_noel():
     if not N.get("actif"):
         return ""
-    cartes = "\n".join(carte_gateau(g) for g in N["gateaux"])
+    cartes = "\n".join(carte_gateau(g, i) for i, g in enumerate(N["gateaux"]))
     acompte = f'<div><dt>Acompte</dt><dd>{e(N["acompte"])}</dd></div>' if N.get("acompte") else ""
     numero = e(B["telephone"]) if B.get("telephone") else todo("numéro à venir")
-    gateau_boite = N["gateaux"][0].get("photo") or ""
-    return f'''<section id="noel" class="noel">
-  <canvas class="paillettes" aria-hidden="true"></canvas>
-  <div class="conteneur noel-in">
-    <div class="noel-scene" aria-hidden="true">
-      <div class="boite-stage" data-boite>
-        <div class="boite-sol"></div>
-        <div class="boite">
-          <div class="face fond"></div>
-          <div class="face arriere"></div>
-          <div class="face gauche"></div>
-          <div class="face droite"></div>
-          <div class="face avant"><span class="boite-script">Les Douceurs de Nanterre</span></div>
-          <div class="couvercle">
-            <div class="couvercle-dessus"><img src="assets/logo/monogramme-ldn.svg" alt="" width="90" height="90"></div>
-            <div class="couvercle-dessous"></div>
-          </div>
+    cible = N.get("date_limite_iso") or f"{ANNEE}-12-25T00:00:00"
+    libelle_cible = "Fin des commandes dans" if N.get("date_limite_iso") else "Noël dans"
+    return f'''<section id="noel" class="noel" data-theme="sombre">
+  <div class="noel-fond" aria-hidden="true">
+    <video muted loop playsinline preload="none" poster="assets/video/noel-or.webp"><source src="assets/video/noel-or.mp4" type="video/mp4"></video>
+  </div>
+  <canvas class="neige" aria-hidden="true"></canvas>
+  <div class="conteneur noel-haut">
+    <div class="noel-titre-bloc">
+      {surtitre("Commandes ouvertes")}
+      <h2 class="noel-titre"><span class="visuellement-cache">{e(N["titre"])}</span>{svg_fichier("assets/logo/ecrit-noel.svg", "ecrit-or ecrit-noel", deco=True)}<span class="noel-chez" aria-hidden="true">chez LDN</span></h2>
+      <p class="noel-intro">{e(N["intro"])}</p>
+      <div class="compte" data-cible="{e(cible)}">
+        <p class="compte-libelle">{e(libelle_cible)}</p>
+        <div class="compte-cases">
+          <div><span data-u="j">--</span><small>jours</small></div>
+          <div><span data-u="h">--</span><small>heures</small></div>
+          <div><span data-u="m">--</span><small>min</small></div>
+          <div><span data-u="s">--</span><small>s</small></div>
         </div>
-        <img class="boite-gateau" src="{e(gateau_boite)}" alt="" width="760" height="630">
       </div>
     </div>
-    <div class="noel-texte">
-      <p class="script" data-revele>Joyeuses fêtes</p>
-      <h2 data-revele>{e(N["titre"])}</h2>
-      <p class="noel-intro" data-revele>{e(N["intro"])}</p>
-      <dl class="noel-dates" data-revele>
-        <div><dt>Commandez avant le</dt><dd>{val(N.get("date_limite"))}</dd></div>
-        <div><dt>Retrait en boutique</dt><dd>{val(N.get("retrait"))}</dd></div>
-        {acompte}
-      </dl>
-      <div class="gateaux">
+    <div class="noel-3d" data-curseur="tourner">
+      <canvas class="buche-canvas" aria-hidden="true"></canvas>
+      <img class="buche-repli" src="assets/img/detoures/buche-chocolat.webp" alt="Bûche au chocolat de la boutique" loading="lazy">
+      <p class="noel-3d-aide" aria-hidden="true"><span>Faites tourner la bûche</span></p>
+    </div>
+  </div>
+  <div class="conteneur noel-gateaux">
 {cartes}
-      </div>
-      <div class="commande" data-revele>
-        <h3>Comment commander ?</h3>
-        <ol class="etapes">
-          <li><span class="num">1</span>Choisissez votre gâteau et le nombre de parts.</li>
-          <li><span class="num">2</span>Envoyez-nous un SMS{", un WhatsApp" if WHATSAPP else ""} ou appelez le <strong>{numero}</strong>.</li>
-          <li><span class="num">3</span>Venez le chercher en boutique le jour choisi.</li>
-        </ol>
-        {boutons_contact("Bonjour, je souhaite commander pour Noël : ", "boutons-clairs")}
-      </div>
+  </div>
+  <div class="conteneur noel-commande">
+    <dl class="noel-dates">
+      <div><dt>Commandez avant le</dt><dd>{val(N.get("date_limite"))}</dd></div>
+      <div><dt>Retrait en boutique</dt><dd>{val(N.get("retrait"))}</dd></div>
+      {acompte}
+    </dl>
+    <div class="commande">
+      <h3>Comment commander&nbsp;?</h3>
+      <ol class="etapes">
+        <li><span class="num">1</span>Choisissez votre gâteau et le nombre de parts.</li>
+        <li><span class="num">2</span>Envoyez-nous un SMS{", un WhatsApp" if WHATSAPP else ""} ou appelez le <strong>{numero}</strong>.</li>
+        <li><span class="num">3</span>Venez le chercher en boutique le jour choisi.</li>
+      </ol>
+      {boutons_contact("Bonjour, je souhaite commander pour Noël : ", "boutons-clairs")}
     </div>
   </div>
 </section>'''
@@ -326,79 +489,67 @@ def section_noel():
 
 def section_histoire():
     H = C["histoire"]
-    paragraphes = "".join(f"<p data-revele>{e(p)}</p>" for p in H["paragraphes"])
-    chiffres = "".join(
-        f'<li data-revele><span class="chiffre" data-compte="{c["valeur"]}" data-suffixe="{e(c.get("suffixe", ""))}">'
-        f'{c["valeur"]}{e(c.get("suffixe", ""))}</span><span class="chiffre-libelle">{e(c["libelle"])}</span></li>'
-        for c in H["chiffres"]
-    )
-    return f'''<section id="histoire" class="histoire">
-  <div class="histoire-banniere">
-    <picture>
-      <source media="(max-width: 700px)" srcset="assets/img/photos/boutique-pains-900.webp">
-      <img class="parallaxe" src="assets/img/photos/boutique-pains.webp" alt="L'intérieur de la boutique Les Douceurs de Nanterre : comptoir, pains et inscription « Du bon grain au bon pain »" loading="lazy" width="1800" height="1013">
-    </picture>
-    <div class="histoire-banniere-texte conteneur">
-      <p class="script" data-revele>Notre histoire</p>
-      <h2 data-revele>{e(H["titre"])}</h2>
-    </div>
-  </div>
-  <div class="conteneur histoire-in">
-    <div class="histoire-texte">
+    paragraphes = "".join(f'<p class="revele">{e(p)}</p>' for p in H["paragraphes"])
+    chiffres = []
+    for c in H["chiffres"]:
+        if "valeur" in c:
+            fort = (f'<span class="chiffre" data-compte="{c["valeur"]}" data-suffixe="{e(c.get("suffixe", ""))}">'
+                    f'{c["valeur"]}{e(c.get("suffixe", ""))}</span>')
+        else:
+            fort = f'<span class="chiffre">{e(c["texte"])}</span>'
+        chiffres.append(f'<li class="revele">{fort}<span class="chiffre-libelle">{e(c["libelle"])}</span></li>')
+    return f'''<section id="histoire" class="maison" data-theme="clair">
+  <div class="conteneur maison-in">
+    <div class="maison-texte">
+      {surtitre("Notre histoire")}
+      <h2 data-decoupe>{e(H["titre"])}</h2>
       {paragraphes}
-      <blockquote class="citation" data-revele><p class="script ecriture">« Du bon grain au bon pain »</p><cite>— écrit sur les murs de la boutique</cite></blockquote>
+      <blockquote class="citation">
+        {svg_fichier("assets/logo/ecrit-citation.svg", "ecrit-encre")}
+        <cite>— écrit sur les murs de la boutique</cite>
+      </blockquote>
     </div>
-    <div class="histoire-photos">
-      <figure class="cadre cadre-1" data-revele><img src="assets/img/photos/boutique-mur-dore-900.webp" alt="Le mur de briques blanches et l'inscription dorée Les Douceurs de Nanterre" loading="lazy" width="900" height="507"></figure>
-      <figure class="cadre cadre-2" data-revele><img src="assets/img/photos/boutique-comptoir-900.webp" alt="Le grand comptoir vitré de la boutique" loading="lazy" width="900" height="507"></figure>
+    <div class="maison-photos">
+      <figure class="maison-photo m1"><div class="masque"><img src="assets/img/photos/boutique-mur-dore-900.webp" alt="Le mur de briques blanches et l'inscription dorée Les Douceurs de Nanterre" loading="lazy" width="900" height="507"></div><figcaption>Le mur doré de la boutique</figcaption></figure>
+      <figure class="maison-photo m2"><div class="masque"><img src="assets/img/photos/boutique-comptoir-900.webp" alt="Le grand comptoir vitré de la boutique" loading="lazy" width="900" height="507"></div><figcaption>Le comptoir, à Nanterre</figcaption></figure>
+      <div class="maison-tampon" aria-hidden="true">{svg_fichier("assets/logo/monogramme-ldn.svg", deco=True)}</div>
     </div>
   </div>
-  <ul class="conteneur chiffres">{chiffres}</ul>
+  <ul class="conteneur chiffres">{"".join(chiffres)}</ul>
 </section>'''
 
 
-def section_incontournables():
-    cartes = "".join(
-        f'''<li class="douceur" data-revele style="--i:{i % 5}">
-      <div class="douceur-plat"><img src="assets/img/detoures/{e(p["image"])}.webp" alt="{e(p["nom"])}" loading="lazy" width="600" height="600"></div>
-      <h3>{e(p["nom"])}</h3><p>{e(p["texte"])}</p>
-    </li>'''
-        for i, p in enumerate(C["incontournables"])
-    )
-    return f'''<section id="incontournables" class="section incontournables">
-  <div class="briques briques-legeres" aria-hidden="true"></div>
-  <div class="conteneur">
-    <header class="section-tete">
-      <p class="script" data-revele>Chaque jour en vitrine</p>
-      <h2 data-revele>Nos incontournables</h2>
-      <p data-revele>Photographiés dans notre boutique, tels que vous les trouverez au comptoir.</p>
-    </header>
-    <ul class="grille-douceurs">{cartes}</ul>
-  </div>
-</section>'''
+def srcset_vitrine(photo):
+    """srcset pour les photos d'illustration qui existent en 640 et 1280 px de large."""
+    petite = os.path.join(ICI, "assets", "img", f"{photo}-640.webp")
+    if not os.path.exists(petite):
+        return ""
+    return (f' srcset="assets/img/{e(photo)}-640.webp 640w, assets/img/{e(photo)}.webp 1280w"'
+            ' sizes="(min-width: 900px) 36vw, 78vw"')
 
 
 def section_vitrine():
     cartes = "".join(
         f'''<li class="vitrine-carte">
-        <img src="assets/img/photos/{e(v["photo"])}.webp" srcset="assets/img/photos/{e(v["photo"])}-480.webp 480w, assets/img/photos/{e(v["photo"])}.webp 900w" sizes="(max-width: 700px) 78vw, 380px" alt="{e(v["titre"])}" loading="lazy" width="900" height="1125">
+        <div class="vitrine-image"><img src="assets/img/{e(v["photo"])}.webp"{srcset_vitrine(v["photo"])} alt="{e(v["titre"])}" loading="lazy"></div>
         <div class="vitrine-legende"><span class="vitrine-num">{i + 1:02d}</span><h3>{e(v["titre"])}</h3><p>{e(v["texte"])}</p></div>
       </li>'''
         for i, v in enumerate(C["vitrine"])
     )
-    return f'''<section id="vitrine" class="vitrine" data-horizontal>
+    return f'''<section id="vitrine" class="vitrine" data-theme="clair">
   <div class="vitrine-colle">
     <div class="conteneur vitrine-tete">
       <div>
-        <p class="script">Du fournil au comptoir</p>
-        <h2>La vitrine</h2>
+        {surtitre("Du fournil au comptoir")}
+        <h2 data-decoupe>La vitrine</h2>
       </div>
-      <p>Viennoiseries, pâtisseries fines, gâteaux entiers, brioches et gourmandises : un aperçu de tout ce qui vous attend.</p>
+      <p>Viennoiseries, pâtisseries fines, entremets, brioches et pains : un avant-goût de tout ce qui vous attend.</p>
     </div>
-    <div class="vitrine-fenetre">
+    <div class="vitrine-fenetre" data-curseur="glisser">
       <ul class="vitrine-piste">{cartes}
       </ul>
     </div>
+    <p class="vitrine-note conteneur">Photos d'illustration, en attendant nos propres photos.</p>
   </div>
 </section>'''
 
@@ -407,91 +558,103 @@ def section_galettes():
     G = C.get("galettes") or {}
     if not G.get("actif"):
         return ""
-    date_txt = f'<p class="galettes-date">{e(G["date"])}</p>' if G.get("date") else f'<p class="galettes-date">{todo("date à venir")}</p>'
-    return f'''<section class="galettes">
+    date_txt = e(G["date"]) if G.get("date") else todo("date à venir")
+    return f'''<section class="galettes" data-theme="clair">
   <div class="conteneur galettes-in">
-    <figure class="galettes-photo" data-revele><img src="{e(G["photo"])}" alt="Galettes des rois dorées en vitrine" loading="lazy" width="900" height="1125"></figure>
+    <figure class="galettes-photo"><div class="masque"><img src="{e(G["photo"])}" alt="Galettes des rois dorées en vitrine" loading="lazy"></div>
+      <svg class="couronne" viewBox="0 0 120 80" aria-hidden="true"><path d="M8 70 L14 22 L38 46 L60 10 L82 46 L106 22 L112 70 Z"/><circle cx="14" cy="18" r="5"/><circle cx="60" cy="6" r="5"/><circle cx="106" cy="18" r="5"/></svg>
+    </figure>
     <div class="galettes-texte">
-      <p class="script" data-revele>Bientôt</p>
-      <h2 data-revele>{e(G["titre"])}</h2>
-      <p data-revele>{e(G["texte"])}</p>
-      <div data-revele>{date_txt}</div>
+      {surtitre("En janvier")}
+      <h2 data-decoupe>{e(G["titre"])}</h2>
+      <p class="revele">{e(G["texte"])}</p>
+      <p class="galettes-date revele">{date_txt}</p>
     </div>
   </div>
 </section>'''
 
 
+def bandeau():
+    noms = ["Croissant", "Fraisier", "Paris-Brest", "Éclair", "Pain aux raisins", "Tartelette",
+            "Religieuse", "Baguette", "Galette des rois", "Cookie", "Chausson aux pommes", "Bûche de Noël"]
+    contenu = "".join(f'<span>{e(n)}</span><i aria-hidden="true">{ICONES["epi"]}</i>' for n in noms)
+    return f'''<div class="bandeau" aria-hidden="true"><div class="bandeau-piste"><div>{contenu}</div><div>{contenu}</div></div></div>'''
+
+
 def section_avis():
     avis = B.get("lien_avis_google") or B.get("lien_google_maps")
     libelle = "Laisser un avis Google" if B.get("lien_avis_google") else "Nous noter sur Google"
-    bouton = (f'<a class="btn btn-bordeaux btn-grand" href="{e(avis)}" target="_blank" rel="noopener">{ICONES["etoile"]}<span>{libelle}</span></a>'
+    bouton = (f'<a class="btn btn-or btn-grand" href="{e(avis)}" target="_blank" rel="noopener" data-aimant>{ICONES["etoile"]}<span>{libelle}</span></a>'
               if avis else todo("lien d'avis Google à venir"))
     etoiles = "".join(f'<span style="--i:{i}">{ICONES["etoile"]}</span>' for i in range(5))
-    return f'''<section class="avis" id="avis">
-  <div class="conteneur avis-in" data-revele>
+    return f'''<section class="avis" id="avis" data-theme="sombre">
+  <div class="conteneur avis-in">
     <div class="avis-etoiles" aria-hidden="true">{etoiles}</div>
-    <h2>Vous avez aimé ?</h2>
-    <p>Un avis sur Google prend une minute et nous aide énormément à nous faire connaître à Nanterre. Merci&nbsp;!</p>
-    {bouton}
+    <h2 data-decoupe>Vous avez aimé&nbsp;?</h2>
+    <p class="revele">Un avis sur Google prend une minute et nous aide énormément à nous faire connaître à Nanterre. Merci&nbsp;!</p>
+    <div class="revele">{bouton}</div>
   </div>
 </section>'''
 
 
 def section_infos():
-    jours_fr = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
     lignes = "".join(
-        f'<tr data-jour="{jours_fr.index(h["jours"]) if h["jours"] in jours_fr else -1}"><th scope="row">{e(h["jours"])}</th><td>{val(h.get("heures"))}</td></tr>'
+        f'<tr data-jour="{JOURS.index(h["jours"]) if h["jours"] in JOURS else -1}"><th scope="row">{e(h["jours"])}</th><td>{val(h.get("heures"))}</td></tr>'
         for h in B["horaires"]
     )
     adresse = (e(adresse_complete()) if B.get("adresse")
                else f'{todo("adresse à compléter")}<br>{e(B.get("code_postal") or "")} {e(B.get("ville") or "")}')
     maps = B.get("lien_google_maps")
-    bouton_maps = (f'<a class="btn btn-contour" href="{e(maps)}" target="_blank" rel="noopener">{ICONES["pin"]}<span>Itinéraire</span></a>'
+    bouton_maps = (f'<a class="btn btn-encre" href="{e(maps)}" target="_blank" rel="noopener" data-aimant>{ICONES["pin"]}<span>Itinéraire</span></a>'
                    if maps else todo("lien Google Maps à venir"))
     F = C.get("formules") or {}
     formules = "".join(
         f'<li><div><strong>{e(f["nom"])}</strong><span>{e(f["detail"])}</span></div><span class="prix">{prix(f.get("prix"))}</span></li>'
         for f in F.get("liste", [])
     )
-    bloc_formules = (f'''<div class="bloc-info bloc-formules" data-revele>
+    bloc_formules = (f'''<div class="bloc-info bloc-formules revele">
       <h3>{e(F.get("titre", "Formules"))}</h3>
       <ul class="formules">{formules}</ul>
     </div>''' if formules else "")
-    return f'''<section id="infos" class="section infos">
+    return f'''<section id="infos" class="infos" data-theme="clair">
   <div class="conteneur">
-    <header class="section-tete">
-      <p class="script" data-revele>Venez nous voir</p>
-      <h2 data-revele>Infos pratiques</h2>
+    <header class="infos-tete">
+      {surtitre("Venez nous voir")}
+      <h2 data-decoupe>Infos pratiques</h2>
+      <p class="statut statut-grand" data-statut></p>
     </header>
     <div class="grille-infos">
-      <div class="bloc-info" data-revele>
+      <div class="bloc-info bloc-adresse revele">
         <h3>Nous trouver</h3>
         <p class="ligne-info">{ICONES["pin"]}<span>{adresse}</span></p>
         <p class="ligne-info">{ICONES["tel"]}<span>{val(B.get("telephone"), "numéro à venir")}</span></p>
-        <div class="boutons">{bouton_maps}<a class="btn btn-bordeaux" href="{e(lien_tel())}">{ICONES["tel"]}<span>Appeler</span></a></div>
+        <div class="boutons">{bouton_maps}<a class="btn btn-contour-encre" href="{e(lien_tel())}" data-aimant>{ICONES["tel"]}<span>Appeler</span></a></div>
+        <figure class="infos-photo"><img src="assets/img/photos/boutique-allee-900.webp" alt="L'allée de la boutique, le long du comptoir" loading="lazy" width="900" height="507"></figure>
       </div>
-      <div class="bloc-info" data-revele>
+      <div class="bloc-info revele">
         <h3>Horaires</h3>
         <table class="horaires"><tbody>{lignes}</tbody></table>
+        <p class="note">Horaires à confirmer auprès de la boutique les jours fériés.</p>
       </div>
       {bloc_formules}
     </div>
-    <figure class="infos-photo" data-revele><img src="assets/img/photos/boutique-allee-900.webp" srcset="assets/img/photos/boutique-allee-900.webp 900w, assets/img/photos/boutique-allee.webp 1800w" sizes="(max-width: 900px) 100vw, 1100px" alt="L'allée de la boutique, le long du comptoir" loading="lazy" width="1800" height="1013"></figure>
   </div>
 </section>'''
 
 
-def pied():
+def pied(page="index"):
     reseaux = "".join(
         f'<a href="{e(u)}" target="_blank" rel="noopener">{nom}</a>'
         for nom, u in (("Instagram", B.get("instagram")), ("Facebook", B.get("facebook")), ("TikTok", B.get("tiktok"))) if u
     )
     wa = lien_whatsapp()
     barre_wa = f'<a href="{e(wa)}" target="_blank" rel="noopener">{ICONES["wa"]}<span>WhatsApp</span></a>' if wa else ""
-    return f'''<footer class="pied">
+    maps = B.get("lien_google_maps")
+    barre_maps = f'<a href="{e(maps)}" target="_blank" rel="noopener">{ICONES["pin"]}<span>Itinéraire</span></a>' if maps else ""
+    pref = "" if page == "index" else "index.html"
+    return f'''<footer class="pied" data-theme="sombre">
   <div class="conteneur pied-in">
-    <p class="pied-script script">Bon appétit&nbsp;!</p>
-    <img class="pied-logo" src="assets/logo/logo-ldn-blanc.svg" alt="Logo Les Douceurs de Nanterre" width="200" height="200" loading="lazy">
+    <div class="pied-ecrit">{svg_fichier("assets/logo/ecrit-bon-appetit.svg", "ecrit-or")}</div>
     <div class="pied-colonnes">
       <div>
         <p class="pied-titre">{e(B["nom"])}</p>
@@ -503,18 +666,22 @@ def pied():
         {f'<p class="pied-reseaux">{reseaux}</p>' if reseaux else ""}
       </div>
       <div>
+        <p><a href="{pref}#infos">Horaires</a></p>
         <p><a href="mentions-legales.html">Mentions légales</a></p>
         <p>© {ANNEE} {e(B["nom"])}</p>
       </div>
     </div>
   </div>
+  <div class="pied-geant" aria-hidden="true"><span>L</span><span>D</span><span>N</span></div>
 </footer>
+<svg class="defs-svg" aria-hidden="true" focusable="false"><defs><linearGradient id="degrade-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7c4"/><stop offset=".45" stop-color="#d9b676"/><stop offset=".72" stop-color="#b8925a"/><stop offset="1" stop-color="#f1dcae"/></linearGradient></defs></svg>
 <nav class="barre-mobile" aria-label="Contact rapide">
   <a href="{e(lien_tel())}">{ICONES["tel"]}<span>Appeler</span></a>
   <a href="{e(lien_sms())}">{ICONES["sms"]}<span>SMS</span></a>
-  {barre_wa}
+  {barre_wa or barre_maps}
 </nav>
-<script src="assets/site.js?v={VERSION}" defer></script>
+<script type="application/json" id="horaires">{horaires_js()}</script>
+<script type="module" src="assets/js/main.js?v={V_JS}"></script>
 </body>
 </html>
 '''
@@ -526,15 +693,18 @@ def page_accueil():
         titre += f" | Bûches de Noël {ANNEE}"
     description = (f"{B['nom']} (LDN), boulangerie-pâtisserie à Nanterre depuis plus de 10 ans : pains, viennoiseries, "
                    "pâtisseries fines. Commandez votre bûche de Noël par téléphone, SMS ou WhatsApp.")
-    corps = [entete(), '<main id="contenu">', hero(), bandeau(), section_noel(), section_histoire(),
-             section_incontournables(), section_vitrine(), section_galettes(), section_avis(), section_infos(), "</main>"]
+    corps = [calques(), entete(), '<main id="contenu">', hero(), section_manifeste(), section_parcours(),
+             section_incontournables(), section_noel(), section_histoire(), section_vitrine(), section_galettes(),
+             bandeau(), section_avis(), section_infos(), "</main>"]
     return tete(titre, description) + "\n".join(c for c in corps if c) + pied()
 
 
 def page_mentions():
     M = C["mentions_legales"]
-    corps = f'''{entete()}
-<main id="contenu" class="section">
+    credits = C.get("credits_medias") or {}
+    liste = "".join(f'<li>{e(t)} (Mixkit, vidéo n°{n})</li>' for n, t in credits.get("mixkit", []))
+    corps = f'''{entete("legal")}
+<main id="contenu" class="legal" data-theme="clair">
   <div class="conteneur texte-legal">
     <h1>Mentions légales</h1>
     <h2>Éditeur du site</h2>
@@ -548,12 +718,14 @@ def page_mentions():
     <p>GitHub Pages – GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
     <h2>Données personnelles et cookies</h2>
     <p>Ce site ne dépose aucun cookie et ne collecte aucune donnée personnelle. Les commandes passent directement par téléphone, SMS ou WhatsApp ; les informations que vous nous transmettez servent uniquement à préparer votre commande.</p>
-    <h2>Photos et logo</h2>
-    <p>Les photos ont été prises dans la boutique. Les présentations peuvent varier selon les jours et les saisons.
-    Polices de caractères Fraunces, Inter et Great Vibes sous licence SIL Open Font License.</p>
+    <h2>Photos, vidéos et logo</h2>
+    <p>Les photos des produits de la section « Nos incontournables », des gâteaux de Noël, des éclairs, des galettes et de la boutique ont été prises dans la boutique.
+    Les autres photos et vidéos sont des illustrations libres de droit (licence gratuite Mixkit) :</p>
+    <ul>{liste}</ul>
+    <p>Polices de caractères Fraunces, Inter et Great Vibes sous licence SIL Open Font License. Animations : GSAP (licence gratuite GreenSock), Lenis et Three.js (licence MIT).</p>
   </div>
 </main>'''
-    return tete(f"Mentions légales – {B['nom']}", f"Mentions légales du site de {B['nom']}, boulangerie à Nanterre.", "legal") + corps + pied()
+    return tete(f"Mentions légales – {B['nom']}", f"Mentions légales du site de {B['nom']}, boulangerie à Nanterre.", "legal") + corps + pied("legal")
 
 
 def main():
