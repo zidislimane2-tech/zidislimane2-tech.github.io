@@ -1,0 +1,300 @@
+{
+  "_lisez_moi": "Tout le texte du site est ici. Une valeur null s'affiche 'à compléter' sur le site. Après modification : python3 build.py",
+  "boulangerie": {
+    "nom": "Lait Douceur",
+    "_nom": "Nom à confirmer par le gérant",
+    "accroche": "Boulangerie · Pâtisserie artisanale à Nanterre",
+    "presentation": "Pains, viennoiseries et pâtisseries préparés chaque jour à Nanterre. Pour les fêtes, nos bûches de Noël se commandent dès maintenant.",
+    "adresse": null,
+    "code_postal": "92000",
+    "ville": "Nanterre",
+    "telephone": null,
+    "_telephone": "Format : 06 12 34 56 78",
+    "whatsapp": null,
+    "_whatsapp": "Mettre true si le même numéro répond sur WhatsApp",
+    "horaires": [
+      {
+        "jours": "Lundi",
+        "heures": null
+      },
+      {
+        "jours": "Mardi",
+        "heures": null
+      },
+      {
+        "jours": "Mercredi",
+        "heures": null
+      },
+      {
+        "jours": "Jeudi",
+        "heures": null
+      },
+      {
+        "jours": "Vendredi",
+        "heures": null
+      },
+      {
+        "jours": "Samedi",
+        "heures": null
+      },
+      {
+        "jours": "Dimanche",
+        "heures": null
+      }
+    ],
+    "lien_google_maps": null,
+    "lien_avis_google": null,
+    "instagram": null,
+    "facebook": null
+  },
+  "noel": {
+    "actif": true,
+    "titre": "Nos bûches de Noël",
+    "intro": "Faites maison dans notre atelier, à commander pour le réveillon et le jour de Noël.",
+    "date_limite": null,
+    "_date_limite": "Ex. : dimanche 22 décembre à 19 h",
+    "retrait": null,
+    "_retrait": "Ex. : mardi 24 et mercredi 25 décembre, de 7 h à 13 h",
+    "acompte": null,
+    "buches": [
+      {
+        "nom": "Bûche chocolat",
+        "description": null,
+        "tailles": [
+          {
+            "parts": 4,
+            "prix": null
+          },
+          {
+            "parts": 6,
+            "prix": null
+          },
+          {
+            "parts": 8,
+            "prix": null
+          }
+        ],
+        "photo": null
+      },
+      {
+        "nom": "Bûche praliné",
+        "description": null,
+        "tailles": [
+          {
+            "parts": 4,
+            "prix": null
+          },
+          {
+            "parts": 6,
+            "prix": null
+          },
+          {
+            "parts": 8,
+            "prix": null
+          }
+        ],
+        "photo": null
+      },
+      {
+        "nom": "Bûche fruits rouges",
+        "description": null,
+        "tailles": [
+          {
+            "parts": 4,
+            "prix": null
+          },
+          {
+            "parts": 6,
+            "prix": null
+          },
+          {
+            "parts": 8,
+            "prix": null
+          }
+        ],
+        "photo": null
+      },
+      {
+        "nom": "Bûche vanille caramel",
+        "description": null,
+        "tailles": [
+          {
+            "parts": 4,
+            "prix": null
+          },
+          {
+            "parts": 6,
+            "prix": null
+          },
+          {
+            "parts": 8,
+            "prix": null
+          }
+        ],
+        "photo": null
+      }
+    ],
+    "_buches": "Exemples à remplacer par la vraie liste du gérant (nom, description, tailles, prix, photo)"
+  },
+  "produits": [
+    {
+      "categorie": "Pains",
+      "texte": "Baguettes, tradition et pains spéciaux, cuits plusieurs fois par jour.",
+      "articles": [
+        {
+          "nom": "Baguette",
+          "image": "baguette"
+        },
+        {
+          "nom": "Tradition",
+          "image": "tradition"
+        },
+        {
+          "nom": "Grand campagne",
+          "image": "grand-campagne"
+        },
+        {
+          "nom": "Pain aux noix",
+          "image": "pain-aux-noix"
+        },
+        {
+          "nom": "Campagrain",
+          "image": "campagrain"
+        },
+        {
+          "nom": "Pain aux figues",
+          "image": "pain-aux-figues"
+        },
+        {
+          "nom": "Pain complet",
+          "image": "pain-complet"
+        },
+        {
+          "nom": "Ficelle céréales",
+          "image": "ficelle-cereales"
+        }
+      ]
+    },
+    {
+      "categorie": "Viennoiseries",
+      "texte": "Croissants, pains au chocolat et brioches pour le petit-déjeuner et le goûter.",
+      "articles": [
+        {
+          "nom": "Croissant au beurre",
+          "image": "croissant-au-beurre"
+        },
+        {
+          "nom": "Pain au chocolat",
+          "image": "pain-au-chocolat"
+        },
+        {
+          "nom": "Pain aux raisins",
+          "image": "pain-aux-raisins"
+        },
+        {
+          "nom": "Chausson aux pommes",
+          "image": "chausson-aux-pommes"
+        },
+        {
+          "nom": "Croissant aux amandes",
+          "image": "croissant-aux-amandes"
+        },
+        {
+          "nom": "Pain suisse",
+          "image": "pain-suisse"
+        },
+        {
+          "nom": "Brioche",
+          "image": "brioche"
+        },
+        {
+          "nom": "Chouquettes",
+          "image": "chouquettes-100-g"
+        }
+      ]
+    },
+    {
+      "categorie": "Pâtisseries",
+      "texte": "Éclairs, tartes et entremets, à l'unité ou pour vos repas de famille.",
+      "articles": [
+        {
+          "nom": "Éclair chocolat",
+          "image": "eclair-chocolat"
+        },
+        {
+          "nom": "Paris-Brest",
+          "image": "paris-brest"
+        },
+        {
+          "nom": "Tarte fraise",
+          "image": "tarte-fraise"
+        },
+        {
+          "nom": "Mille-feuille",
+          "image": "mille-feuille"
+        },
+        {
+          "nom": "Flan",
+          "image": "flan-nature"
+        },
+        {
+          "nom": "Tarte citron",
+          "image": "tarte-citron"
+        },
+        {
+          "nom": "Opéra",
+          "image": "opera"
+        },
+        {
+          "nom": "Religieuse",
+          "image": "religieuse-chocolat"
+        }
+      ]
+    },
+    {
+      "categorie": "Snacking",
+      "texte": "Sandwichs, croques, quiches et formules pour la pause du midi.",
+      "articles": [
+        {
+          "nom": "Sandwich jambon-beurre",
+          "image": "sandwich-classique"
+        },
+        {
+          "nom": "Croque-monsieur",
+          "image": "croque-monsieur"
+        },
+        {
+          "nom": "Quiche",
+          "image": "quiche"
+        },
+        {
+          "nom": "Pizza",
+          "image": "pizza"
+        },
+        {
+          "nom": "Panini",
+          "image": "panini"
+        },
+        {
+          "nom": "Salade",
+          "image": "salade"
+        },
+        {
+          "nom": "Ciabatta",
+          "image": "ciabatta"
+        },
+        {
+          "nom": "Wrap",
+          "image": "tortillas"
+        }
+      ]
+    }
+  ],
+  "mentions_legales": {
+    "raison_sociale": null,
+    "forme_juridique": null,
+    "siret": null,
+    "responsable_publication": null,
+    "email": null
+  }
+}
