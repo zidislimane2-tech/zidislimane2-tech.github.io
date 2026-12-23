@@ -121,63 +121,116 @@
   },
   "noel": {
     "actif": true,
-    "titre": "Noël chez LDN",
-    "intro": "Bûches et gâteaux de fête à commander pour vos repas de Noël et du Nouvel An. Réservez par téléphone, SMS ou WhatsApp, on vous les prépare.",
+    "titre": "Nos bûches de Noël",
+    "intro": "Nos bûches de Noël 2026 sont disponibles en boutique le 24 décembre. Choisissez-les ici et envoyez votre précommande en quelques secondes : elles vous attendront au comptoir.",
+    "_date_limite": "Dernier jour pour précommander, ex. \"23 décembre\". Laisser null pour ne pas l'afficher.",
     "date_limite": null,
-    "retrait": null,
+    "retrait": "le 24 décembre",
+    "retrait_iso": "2026-12-24T06:30:00",
+    "creneaux": [
+      "Matin (6h30 – 12h)",
+      "Midi (12h – 14h)",
+      "Après-midi (14h – 18h)",
+      "Soir (18h – 20h30)"
+    ],
+    "telephone_commandes": "06 18 84 39 15",
+    "_telephone_commandes": "Numéro qui reçoit les précommandes de bûches (SMS et appel). Si null, le numéro de la boutique est utilisé.",
+    "whatsapp_commandes": false,
     "acompte": null,
-    "gateaux": [
-      {
-        "nom": "Bûche au chocolat",
-        "description": "Chocolat fondant et fine poudre de cacao, la bûche de tradition.",
-        "photo": "assets/img/detoures/buche-chocolat.webp",
-        "_a_confirmer": "Parfum, description et tailles à confirmer",
-        "tailles": [
-          {
-            "parts": 4,
-            "prix": null
-          },
-          {
-            "parts": 6,
-            "prix": null
-          },
-          {
-            "parts": 8,
-            "prix": null
-          }
-        ]
-      },
-      {
-        "nom": "Entremets chocolat-noisette",
-        "description": "Glaçage chocolat aux éclats de noisettes, noisettes torréfiées.",
-        "photo": "assets/img/detoures/entremets-chocolat-noisette.webp",
-        "tailles": [
-          {
-            "parts": 6,
-            "prix": null
-          },
-          {
-            "parts": 8,
-            "prix": null
-          }
-        ]
-      },
-      {
-        "nom": "Fraisier",
-        "description": "Biscuit moelleux, crème vanille, fraises fraîches et fruits rouges.",
-        "photo": "assets/img/detoures/fraisier-entier.webp",
-        "tailles": [
-          {
-            "parts": 6,
-            "prix": null
-          },
-          {
-            "parts": 8,
-            "prix": null
-          }
-        ]
-      }
-    ]
+    "_buches": "Bûches affichées dans la section Noël et dans le formulaire de précommande. photo = nom du fichier dans assets/img/buches (sans -700/-1200.webp).",
+    "signature": {
+      "titre": "Bûches Signature",
+      "texte": "Nos recettes, poussées plus loin : plus de croquant, plus de praliné, plus d'intensité. Chaque bouchée passe du croustillant au fondant, jusqu'à la légèreté d'une mousse aérienne.",
+      "textures": [
+        "Croustillant",
+        "Praliné généreux",
+        "Crémeux fondant",
+        "Mousse aérienne",
+        "Biscuit moelleux"
+      ],
+      "buches": [
+        {
+          "id": "cristal",
+          "nom": "Cristal",
+          "vedette": true,
+          "tag": "Pièce maîtresse",
+          "photo": "cristal",
+          "saveur": "Infiniment chocolat · noir 70 % & praliné noisette",
+          "compo": "Biscuit brownie fondant, praliné noisette et ganache montée au chocolat noir 70 %. Finition velours brun et feuille d'or."
+        },
+        {
+          "id": "express",
+          "nom": "L'Express de Noël",
+          "photo": "express",
+          "saveur": "Chocolat au lait, caramel & praliné noisette-amande",
+          "compo": "Biscuit brownie fondant, praliné noisette-amande, crémeux chocolat Caramélia, caramel au beurre salé à la fleur de sel, ganache montée Caramélia et éclats de noisettes caramélisées."
+        },
+        {
+          "id": "foret",
+          "nom": "La Forêt Enchantée",
+          "photo": "foret",
+          "saveur": "Pistache & fleur de sel",
+          "compo": "Biscuit dacquoise pistache aux pistaches entières, croustillant pistache, praliné pistache à la fleur de sel et ganache montée légère à la pistache."
+        },
+        {
+          "id": "peres-noel",
+          "nom": "La Parade des Pères Noël",
+          "photo": "peres-noel",
+          "saveur": "Framboise & vanille de Madagascar",
+          "compo": "Biscuit dacquoise moelleux, croustillant aux fruits rouges, crémeux framboise, framboises fraîches et ganache montée légère à la vanille de Madagascar."
+        },
+        {
+          "id": "rondins",
+          "nom": "Les Rondins Dorés",
+          "photo": "rondins",
+          "saveur": "Mangue & vanille de Madagascar",
+          "compo": "Biscuit dacquoise moelleux, confit de mangue et ses morceaux fondants, ganache montée légère à la vanille de Madagascar."
+        }
+      ]
+    },
+    "classiques": {
+      "titre": "Les Classiques",
+      "texte": "Nos grands classiques, généreux et gourmands, à partager en famille.",
+      "buches": [
+        {
+          "id": "rocher",
+          "nom": "Rocher d'Or",
+          "tag": "Extérieur rocher croquant",
+          "photo": "rocher",
+          "saveur": "Chocolat au lait, caramel & noisette",
+          "compo": "Biscuit brownie fondant, crémeux chocolat au lait, caramel au beurre salé à la fleur de sel, ganache montée Caramélia. Enrobage rocher au chocolat au lait et éclats de noisettes caramélisées."
+        },
+        {
+          "id": "pistache",
+          "nom": "Vert Paradis",
+          "photo": "pistache",
+          "saveur": "Pistache & fleur de sel",
+          "compo": "Biscuit dacquoise pistache aux pistaches entières, croustillant pistache, praliné pistache à la fleur de sel et ganache montée légère à la pistache."
+        },
+        {
+          "id": "mangue",
+          "nom": "Soleil d'Hiver",
+          "photo": "mangue",
+          "saveur": "Mangue & vanille de Madagascar",
+          "compo": "Biscuit dacquoise moelleux, confit de mangue et ses morceaux fondants, ganache montée légère à la vanille de Madagascar."
+        },
+        {
+          "id": "framboise",
+          "nom": "Rubis Givré",
+          "photo": "framboise",
+          "saveur": "Framboise & vanille de Madagascar",
+          "compo": "Biscuit dacquoise moelleux, croustillant aux fruits rouges, crémeux framboise, framboises fraîches et ganache montée légère à la vanille de Madagascar."
+        },
+        {
+          "id": "chocolat",
+          "nom": "Cœur Cacao",
+          "photo": "chocolat",
+          "saveur": "Chocolat & praliné",
+          "compo": "Biscuit brownie fondant, croustillant praliné, crémeux chocolat et ganache montée au chocolat."
+        }
+      ]
+    },
+    "mention_visuels": "Visuels 3D d'illustration réalisés d'après nos moules : la décoration peut légèrement varier. Liste des allergènes disponible en boutique."
   },
   "galettes": {
     "actif": true,

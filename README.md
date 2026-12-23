@@ -1,7 +1,7 @@
 # Les Douceurs de Nanterre — site vitrine (LDN)
 
 Site vitrine de la boulangerie-pâtisserie **Les Douceurs de Nanterre** : histoire de la maison,
-bûches et gâteaux de Noël à commander, produits phares, vitrine, infos pratiques.
+bûches de Noël à précommander en ligne, produits phares, vitrine, infos pratiques.
 
 ## Modifier le contenu
 
@@ -17,8 +17,12 @@ Les animations déjà compilées sont dans `assets/js/` : inutile de les recompi
 
 - Noël : passer `noel.actif` à `false` après les fêtes retire la section et le bandeau du haut.
 - Galettes : `galettes.actif` affiche ou masque l'encart des galettes des rois.
-- Commandes : les boutons SMS, WhatsApp et Appeler utilisent `boulangerie.telephone`
-  et `boulangerie.whatsapp`, avec un message prérempli (gâteau, nombre de parts, jour de retrait).
+- Bûches de Noël : `noel.signature` et `noel.classiques` (nom, saveur, composition, photo dans `assets/img/buches/`).
+  La section est placée juste après l'accueil.
+- Précommande : le client ajoute ses bûches, indique son nom et son créneau de retrait (`noel.creneaux`),
+  puis le site prépare un SMS (ou un WhatsApp si `noel.whatsapp_commandes` vaut `true`) vers
+  `noel.telephone_commandes`. Rien n'est envoyé ni enregistré par le site lui-même.
+  Script : `assets/js/commande.js` (JavaScript simple, sans compilation).
 
 ## Mise en ligne
 

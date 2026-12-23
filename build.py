@@ -35,6 +35,7 @@ def version(*chemins):
 
 V_CSS = version("assets/style.css")
 V_JS = version("assets/js/main.js")
+V_CMD = version("assets/js/commande.js")
 
 
 # ---------- petits outils ----------
@@ -155,22 +156,6 @@ ICONES = {
 }
 
 
-def message_commande(nom):
-    return (f"Bonjour, je souhaite commander : {nom}.\n"
-            "Nombre de parts : \nJour de retrait : \nNom : ")
-
-
-def boutons_contact(message="", classe=""):
-    wa = lien_whatsapp(message)
-    html_wa = (f'<a class="btn btn-wa" href="{e(wa)}" target="_blank" rel="noopener" data-aimant>{ICONES["wa"]}<span>WhatsApp</span></a>'
-               if wa else "")
-    return f'''<div class="boutons {classe}">
-  <a class="btn btn-or" href="{e(lien_sms(message))}" data-aimant>{ICONES["sms"]}<span>Commander par SMS</span></a>
-  {html_wa}
-  <a class="btn btn-contour" href="{e(lien_tel())}" data-aimant>{ICONES["tel"]}<span>Appeler</span></a>
-</div>'''
-
-
 def surtitre(texte):
     return f'<p class="surtitre"><span class="surtitre-trait"></span>{e(texte)}</p>'
 
@@ -263,7 +248,7 @@ def calques():
 
 
 def liens_menu():
-    liens = [("#noel", "Noël")] if N.get("actif") else []
+    liens = [("#noel", "Bûches de Noël")] if N.get("actif") else []
     liens += [("#savoir-faire", "Savoir-faire"), ("#incontournables", "Nos douceurs"),
               ("#histoire", "Notre histoire"), ("#vitrine", "La vitrine"), ("#infos", "Infos")]
     return liens
@@ -276,7 +261,7 @@ def entete(page="index"):
         f'<li><a href="{pref}{h}"><span class="menu-num">{i + 1:02d}</span><span class="menu-mot">{e(t)}</span></a></li>'
         for i, (h, t) in enumerate(liens_menu()))
     cta_lien = f"{pref}#noel" if N.get("actif") else lien_tel()
-    cta_txt = "Commander" if N.get("actif") else "Appeler"
+    cta_txt = "Précommander" if N.get("actif") else "Appeler"
     return f'''<header class="entete">
   <div class="entete-in">
     <a class="marque" href="{pref or "#accueil"}" aria-label="{e(B["nom"])}, accueil" data-curseur="lien">
@@ -303,7 +288,7 @@ def entete(page="index"):
 # ---------- sections ----------
 
 def hero():
-    cta = ('<a class="btn btn-or btn-grand" href="#noel" data-aimant><span>Commander ma bûche</span></a>' if N.get("actif")
+    cta = ('<a class="btn btn-or btn-grand" href="#noel" data-aimant><span>Précommander ma bûche</span></a>' if N.get("actif")
            else '<a class="btn btn-or btn-grand" href="#incontournables" data-aimant><span>Nos douceurs</span></a>')
     anneau = "Boulangerie · Pâtisserie · Nanterre · Depuis plus de 10 ans · "
     return f'''<section class="hero" id="accueil" data-theme="sombre">
@@ -328,7 +313,7 @@ def hero():
     <span class="hero-badge-centre">LDN</span>
   </div>
   <div class="hero-bas">
-    <a class="defiler" href="#manifeste" data-curseur="lien"><span class="defiler-ligne"></span><span>Défiler</span></a>
+    <a class="defiler" href="#noel" data-curseur="lien"><span class="defiler-ligne"></span><span>Défiler</span></a>
     <p class="statut statut-clair" data-statut></p>
   </div>
 </section>'''
@@ -424,39 +409,111 @@ def section_incontournables():
 </section>'''
 
 
-def carte_gateau(g, i):
-    tailles = "".join(
-        f'<li><span>{t["parts"]} parts</span><span class="prix">{prix(t.get("prix"))}</span></li>'
-        for t in g.get("tailles", [])
-    )
-    photo = (f'<img src="{e(g["photo"])}" alt="{e(g["nom"])}" loading="lazy">' if g.get("photo")
-             else '<span class="photo-a-venir">Photo à venir</span>')
-    message = message_commande(g["nom"])
-    wa = lien_whatsapp(message)
-    bouton_wa = (f'<a class="btn btn-wa btn-petit" href="{e(wa)}" target="_blank" rel="noopener">{ICONES["wa"]}<span>WhatsApp</span></a>'
-                 if wa else "")
-    return f'''<article class="gateau" data-incline style="--i:{i}">
-  <div class="gateau-photo"><div class="gateau-halo"></div>{photo}</div>
-  <div class="gateau-corps">
-    <h3>{e(g["nom"])}</h3>
-    <p>{val(g.get("description"), "description à venir")}</p>
-    <ul class="tailles">{tailles}</ul>
-    <div class="boutons">
-      <a class="btn btn-or btn-petit" href="{e(lien_sms(message))}">{ICONES["sms"]}<span>Commander</span></a>
-      {bouton_wa}
+def srcset_buche(photo, defaut=700):
+    return (f'src="assets/img/buches/{e(photo)}-{defaut}.webp" '
+            f'srcset="assets/img/buches/{e(photo)}-700.webp 700w, assets/img/buches/{e(photo)}-1200.webp 1200w"')
+
+
+def carte_buche(b, gamme, i):
+    tag = f'<span class="buche-tag">{e(b["tag"])}</span>' if b.get("tag") else ""
+    tailles = (' sizes="(min-width: 1000px) 60vw, 92vw"' if b.get("vedette")
+               else ' sizes="(min-width: 1000px) 30vw, (min-width: 700px) 46vw, 92vw"')
+    return f'''<article class="buche{" buche-vedette" if b.get("vedette") else ""}" data-incline data-buche="{e(b["id"])}" data-nom="{e(b["nom"])}" data-gamme="{e(gamme)}" style="--i:{i}">
+  <div class="buche-photo"><img {srcset_buche(b["photo"])}{tailles} alt="Bûche {e(b["nom"])} : {e(b["saveur"])} (visuel 3D d'illustration)" loading="lazy" width="1200" height="800">{tag}</div>
+  <div class="buche-corps">
+    <p class="buche-gamme">{e(gamme)}</p>
+    <h4 class="buche-nom">{e(b["nom"])}</h4>
+    <p class="buche-saveur">{e(b["saveur"])}</p>
+    <p class="buche-compo">{e(b["compo"])}</p>
+    <div class="buche-action">
+      <button type="button" class="btn btn-or btn-petit buche-ajouter" data-ajouter><span>Ajouter à ma précommande</span></button>
+      <div class="qte" hidden>
+        <button type="button" class="qte-btn" data-moins aria-label="Retirer une bûche {e(b["nom"])}">&minus;</button>
+        <output class="qte-n" aria-live="polite">0</output>
+        <button type="button" class="qte-btn" data-plus aria-label="Ajouter une bûche {e(b["nom"])}">+</button>
+        <span class="qte-ok">dans ma précommande</span>
+      </div>
     </div>
   </div>
 </article>'''
 
 
+ICONES_TEXTURES = {
+    "Croustillant": '<path d="M4 18 L10 6 L13 13 L16 8 L20 18 Z"/><path d="M9 18 L11 13"/>',
+    "Praliné généreux": '<ellipse cx="12" cy="13.5" rx="6.5" ry="6"/><path d="M12 7.5 C12 5 13.5 3.8 15.5 3.5"/><path d="M7 11 C9 12.5 15 12.5 17 11"/>',
+    "Crémeux fondant": '<path d="M12 3.5 C9 8 6.5 11 6.5 14.2 A5.5 5.5 0 0 0 17.5 14.2 C17.5 11 15 8 12 3.5 Z"/>',
+    "Mousse aérienne": '<circle cx="8" cy="14" r="3.6"/><circle cx="15" cy="10" r="4.4"/><circle cx="16.5" cy="17.5" r="2.2"/><circle cx="7.5" cy="6.8" r="1.6"/>',
+    "Biscuit moelleux": '<rect x="3.5" y="6" width="17" height="4" rx="1.5"/><rect x="3.5" y="12" width="17" height="4" rx="1.5"/><path d="M5 19 H19"/>',
+}
+
+
+TEL_CMD = tel_international(N.get("telephone_commandes")) or TEL
+WA_CMD = TEL_CMD if (N.get("whatsapp_commandes") if N.get("telephone_commandes") else B.get("whatsapp")) else None
+
+
+def panneau_commande():
+    creneaux = "".join(f'<option>{e(c)}</option>' for c in N.get("creneaux", []))
+    retrait = e(N.get("retrait") or "")
+    limite = (f'<p class="pc-limite">Précommandes jusqu\'au <strong>{e(N["date_limite"])}</strong>.</p>'
+              if N.get("date_limite") else "")
+    if TEL_CMD:
+        bouton_wa = (f'<a class="btn btn-wa" href="https://wa.me/{e(WA_CMD.lstrip("+"))}" data-envoi="wa" target="_blank" rel="noopener" data-aimant>'
+                     f'{ICONES["wa"]}<span>Envoyer sur WhatsApp</span></a>') if WA_CMD else ""
+        envoi = f'''<div class="boutons pc-envoi">
+        <a class="btn btn-or" href="sms:{e(TEL_CMD)}" data-envoi="sms" data-aimant>{ICONES["sms"]}<span>Envoyer par SMS</span></a>
+        {bouton_wa}
+        <a class="btn btn-contour" href="tel:{e(TEL_CMD)}" data-aimant>{ICONES["tel"]}<span>Appeler le {e(N.get("telephone_commandes") or B.get("telephone") or "")}</span></a>
+      </div>
+      <p class="pc-note">Votre téléphone ouvre un SMS déjà rempli : il ne reste qu'à l'envoyer. Nous vous confirmons la précommande en retour.</p>'''
+    else:
+        envoi = '''<div class="boutons pc-envoi">
+        <button type="button" class="btn btn-or" data-copier><span>Copier ma précommande</span></button>
+      </div>
+      <p class="pc-note">L'envoi en ligne ouvre très bientôt. En attendant, présentez ce récapitulatif au comptoir : nous notons votre précommande tout de suite.</p>'''
+    return f'''<div class="conteneur noel-commande" id="commande">
+    <div class="pc-etapes">
+      {surtitre("Précommande")}
+      <h3>Réservez votre bûche en 3 étapes</h3>
+      <ol class="etapes">
+        <li><span class="num">1</span>Ajoutez vos bûches avec le bouton «&nbsp;Ajouter&nbsp;».</li>
+        <li><span class="num">2</span>Indiquez votre nom et votre créneau de retrait.</li>
+        <li><span class="num">3</span>Envoyez la précommande, puis retirez votre bûche en boutique {retrait}.</li>
+      </ol>
+      <dl class="noel-dates">
+        <div><dt>Retrait en boutique</dt><dd>{val(N.get("retrait"))}</dd></div>
+        <div><dt>Adresse</dt><dd class="petit">{e(adresse_complete())}</dd></div>
+      </dl>
+    </div>
+    <form class="commande pc" data-commande data-tel="{e(TEL_CMD or "")}" data-wa="{e((WA_CMD or "").lstrip("+"))}" data-retrait="{retrait}" novalidate>
+      <h3>Ma précommande</h3>
+      <ul class="pc-liste" aria-live="polite"></ul>
+      <p class="pc-vide">Aucune bûche pour l'instant : ajoutez-en une avec le bouton «&nbsp;Ajouter à ma précommande&nbsp;».</p>
+      <div class="pc-champs">
+        <label>Votre nom<input name="nom" autocomplete="name" required placeholder="Prénom et nom"></label>
+        <label>Votre téléphone<input name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78"></label>
+        <label class="pc-large">Retrait {retrait}<select name="creneau">{creneaux}</select></label>
+        <label class="pc-large">Un message&nbsp;? <span>(facultatif)</span><textarea name="remarque" rows="2" placeholder="Une inscription, une question…"></textarea></label>
+      </div>
+      {limite}
+      <p class="pc-erreur" role="alert" hidden></p>
+      {envoi}
+      <details class="pc-apercu"><summary>Voir le message</summary><pre></pre></details>
+    </form>
+  </div>'''
+
+
 def section_noel():
     if not N.get("actif"):
         return ""
-    cartes = "\n".join(carte_gateau(g, i) for i, g in enumerate(N["gateaux"]))
-    acompte = f'<div><dt>Acompte</dt><dd>{e(N["acompte"])}</dd></div>' if N.get("acompte") else ""
-    numero = e(B["telephone"]) if B.get("telephone") else todo("numéro à venir")
-    cible = N.get("date_limite_iso") or f"{ANNEE}-12-25T00:00:00"
-    libelle_cible = "Fin des commandes dans" if N.get("date_limite_iso") else "Noël dans"
+    S, K = N["signature"], N["classiques"]
+    sig = "\n".join(carte_buche(b, "Signature", i) for i, b in enumerate(S["buches"]))
+    cla = "\n".join(carte_buche(b, "Classique", i) for i, b in enumerate(K["buches"]))
+    textures = "".join(
+        f'<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" '
+        f'stroke-linejoin="round" aria-hidden="true">{ICONES_TEXTURES.get(x, "")}</svg>{e(x)}</li>'
+        for x in S.get("textures", []))
+    vedette = next((b for b in S["buches"] if b.get("vedette")), S["buches"][0])
+    cible = N.get("retrait_iso") or f"{ANNEE}-12-25T00:00:00"
     return f'''<section id="noel" class="noel" data-theme="sombre">
   <div class="noel-fond" aria-hidden="true">
     <video muted loop playsinline preload="none" poster="assets/video/noel-or.webp"><source src="assets/video/noel-or.mp4" type="video/mp4"></video>
@@ -464,11 +521,12 @@ def section_noel():
   <canvas class="neige" aria-hidden="true"></canvas>
   <div class="conteneur noel-haut">
     <div class="noel-titre-bloc">
-      {surtitre("Commandes ouvertes")}
-      <h2 class="noel-titre"><span class="visuellement-cache">{e(N["titre"])}</span>{svg_fichier("assets/logo/ecrit-noel.svg", "ecrit-or ecrit-noel", deco=True)}<span class="noel-chez" aria-hidden="true">chez LDN</span></h2>
+      {surtitre("Précommandes ouvertes")}
+      <h2 class="noel-titre"><span class="visuellement-cache">{e(N["titre"])}</span>{svg_fichier("assets/logo/ecrit-noel.svg", "ecrit-or ecrit-noel", deco=True)}<span class="noel-chez" aria-hidden="true">nos bûches</span></h2>
       <p class="noel-intro">{e(N["intro"])}</p>
+      <p class="noel-ruban"><span>Disponibles le 24 décembre</span><i aria-hidden="true">✦</i><span>Précommandez dès maintenant</span></p>
       <div class="compte" data-cible="{e(cible)}">
-        <p class="compte-libelle">{e(libelle_cible)}</p>
+        <p class="compte-libelle">Retrait des bûches dans</p>
         <div class="compte-cases">
           <div><span data-u="j">--</span><small>jours</small></div>
           <div><span data-u="h">--</span><small>heures</small></div>
@@ -476,32 +534,43 @@ def section_noel():
           <div><span data-u="s">--</span><small>s</small></div>
         </div>
       </div>
+      <div class="boutons boutons-clairs noel-liens">
+        <a class="btn btn-or" href="#buches-signature" data-aimant><span>Bûches Signature</span></a>
+        <a class="btn btn-verre" href="#buches-classiques" data-aimant><span>Les Classiques</span></a>
+      </div>
     </div>
-    <div class="noel-3d" data-curseur="tourner">
-      <canvas class="buche-canvas" aria-hidden="true"></canvas>
-      <img class="buche-repli" src="assets/img/detoures/buche-chocolat.webp" alt="Bûche au chocolat de la boutique" loading="lazy">
-      <p class="noel-3d-aide" aria-hidden="true"><span>Faites tourner la bûche</span></p>
-    </div>
+    <figure class="noel-vedette">
+      <img {srcset_buche(vedette["photo"], 1200)} sizes="(min-width: 1000px) 52vw, 92vw" alt="Bûche {e(vedette["nom"])}, velours brun et feuille d'or (visuel 3D d'illustration)" width="1200" height="800">
+      <figcaption><span>{e(vedette["nom"])}</span> · {e(vedette["saveur"])}</figcaption>
+    </figure>
   </div>
-  <div class="conteneur noel-gateaux">
-{cartes}
-  </div>
-  <div class="conteneur noel-commande">
-    <dl class="noel-dates">
-      <div><dt>Commandez avant le</dt><dd>{val(N.get("date_limite"))}</dd></div>
-      <div><dt>Retrait en boutique</dt><dd>{val(N.get("retrait"))}</dd></div>
-      {acompte}
-    </dl>
-    <div class="commande">
-      <h3>Comment commander&nbsp;?</h3>
-      <ol class="etapes">
-        <li><span class="num">1</span>Choisissez votre gâteau et le nombre de parts.</li>
-        <li><span class="num">2</span>Envoyez-nous un SMS{", un WhatsApp" if WHATSAPP else ""} ou appelez le <strong>{numero}</strong>.</li>
-        <li><span class="num">3</span>Venez le chercher en boutique le jour choisi.</li>
-      </ol>
-      {boutons_contact("Bonjour, je souhaite commander pour Noël : ", "boutons-clairs")}
+
+  <div class="conteneur gamme" id="buches-signature">
+    <header class="gamme-tete">
+      <p class="gamme-sur">Collection Noël {ANNEE}</p>
+      <h3 class="gamme-titre">Bûches <span class="script-or">Signature</span></h3>
+      <p class="gamme-texte">{e(S["texte"])}</p>
+      <ul class="textures">{textures}</ul>
+    </header>
+    <div class="grille-buches grille-signature">
+{sig}
     </div>
   </div>
+
+  <div class="conteneur gamme" id="buches-classiques">
+    <header class="gamme-tete">
+      <p class="gamme-sur">Nos bûches de Noël</p>
+      <h3 class="gamme-titre">Les <span class="script-or">Classiques</span></h3>
+      <p class="gamme-texte">{e(K["texte"])}</p>
+    </header>
+    <div class="grille-buches grille-classiques">
+{cla}
+    </div>
+  </div>
+
+  {panneau_commande()}
+  <p class="conteneur noel-mention">{e(N.get("mention_visuels") or "")}</p>
+  <a class="pc-flottant" href="#commande" hidden><span>Ma précommande</span><b>0</b></a>
 </section>'''
 
 
@@ -670,6 +739,11 @@ def pied(page="index"):
     maps = B.get("lien_google_maps")
     barre_maps = f'<a href="{e(maps)}" target="_blank" rel="noopener">{ICONES["pin"]}<span>Itinéraire</span></a>' if maps else ""
     pref = "" if page == "index" else "index.html"
+    # pendant Noël, sans numéro de boutique : la barre mène à la précommande et au numéro des commandes
+    barre_noel = ""
+    if N.get("actif") and not TEL and TEL_CMD:
+        barre_noel = (f'<a href="{pref}#commande">{ICONES["sms"]}<span>Précommander</span></a>\n'
+                      f'  <a href="tel:{e(TEL_CMD)}">{ICONES["tel"]}<span>Appeler</span></a>')
     return f'''<footer class="pied" data-theme="sombre">
   <div class="conteneur pied-in">
     <div class="pied-ecrit">{svg_fichier("assets/logo/ecrit-bon-appetit.svg", "ecrit-or")}</div>
@@ -694,12 +768,12 @@ def pied(page="index"):
 </footer>
 <svg class="defs-svg" aria-hidden="true" focusable="false"><defs><linearGradient id="degrade-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7c4"/><stop offset=".45" stop-color="#d9b676"/><stop offset=".72" stop-color="#b8925a"/><stop offset="1" stop-color="#f1dcae"/></linearGradient></defs></svg>
 <nav class="barre-mobile" aria-label="Contact rapide">
-  <a href="{e(lien_tel())}">{ICONES["tel"]}<span>Appeler</span></a>
-  <a href="{e(lien_sms())}">{ICONES["sms"]}<span>SMS</span></a>
+  {barre_noel or f'<a href="{e(lien_tel())}">{ICONES["tel"]}<span>Appeler</span></a>' + chr(10) + f'  <a href="{e(lien_sms())}">{ICONES["sms"]}<span>SMS</span></a>'}
   {barre_wa or barre_maps}
 </nav>
 <script type="application/json" id="horaires">{horaires_js()}</script>
 <script type="module" src="assets/js/main.js?v={V_JS}"></script>
+{f'<script src="assets/js/commande.js?v={V_CMD}" defer></script>' if page == "index" and N.get("actif") else ""}
 </body>
 </html>
 '''
@@ -710,9 +784,9 @@ def page_accueil():
     if N.get("actif"):
         titre += f" | Bûches de Noël {ANNEE}"
     description = (f"{B['nom']} (LDN), boulangerie-pâtisserie à Nanterre depuis plus de 10 ans : pains, viennoiseries, "
-                   "pâtisseries fines. Commandez votre bûche de Noël par téléphone, SMS ou WhatsApp.")
-    corps = [calques(), entete(), '<main id="contenu">', hero(), section_manifeste(), section_parcours(),
-             section_incontournables(), section_noel(), section_histoire(), section_vitrine(), section_galettes(),
+                   "pâtisseries fines. Bûches de Noël Signature et Classiques à précommander en ligne, à retirer le 24 décembre.")
+    corps = [calques(), entete(), '<main id="contenu">', hero(), section_noel(), section_manifeste(), section_parcours(),
+             section_incontournables(), section_histoire(), section_vitrine(), section_galettes(),
              bandeau(), section_avis(), section_infos(), "</main>"]
     return tete(titre, description) + "\n".join(c for c in corps if c) + pied()
 
@@ -735,9 +809,10 @@ def page_mentions():
     <h2>Hébergement</h2>
     <p>GitHub Pages – GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
     <h2>Données personnelles et cookies</h2>
-    <p>Ce site ne dépose aucun cookie et ne collecte aucune donnée personnelle. Les commandes passent directement par téléphone, SMS ou WhatsApp ; les informations que vous nous transmettez servent uniquement à préparer votre commande.</p>
+    <p>Ce site ne dépose aucun cookie et ne collecte aucune donnée personnelle. Le formulaire de précommande n'envoie rien par lui-même : il prépare un message que vous envoyez depuis votre téléphone (SMS ou WhatsApp) ou que vous présentez au comptoir. Les informations que vous nous transmettez servent uniquement à préparer votre commande.</p>
     <h2>Photos, vidéos et logo</h2>
-    <p>Les photos des produits de la section « Nos incontournables », des gâteaux de Noël, des éclairs, des galettes et de la boutique ont été prises dans la boutique.
+    <p>Les photos des produits de la section « Nos incontournables », des éclairs, des galettes et de la boutique ont été prises dans la boutique.
+    Les bûches de Noël sont présentées par des visuels 3D d'illustration réalisés d'après nos moules.
     Les autres photos et vidéos sont des illustrations libres de droit (licence gratuite Mixkit) :</p>
     <ul>{liste}</ul>
     <p>Polices de caractères Fraunces, Inter et Great Vibes sous licence SIL Open Font License. Animations : GSAP (licence gratuite GreenSock), Lenis et Three.js (licence MIT).</p>
