@@ -158,3 +158,58 @@
 
   afficher();
 })();
+
+/* Vidéos des bûches filmées en vitrine : chargées et lancées seulement à l'écran,
+   mises en pause hors écran. Rien n'est lancé si l'utilisateur limite les animations
+   ou les données (l'affiche reste visible). */
+(function () {
+  var videos = [].slice.call(document.querySelectorAll("video[data-video]"));
+  if (!videos.length) return;
+  var reduit = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var eco = navigator.connection && navigator.connection.saveData;
+  if (reduit || eco || !("IntersectionObserver" in window)) return;
+
+  function charger(v) {
+    if (v.dataset.charge) return;
+    v.dataset.charge = "1";
+    [].forEach.call(v.querySelectorAll("source[data-src]"), function (s) { s.src = s.dataset.src; });
+    v.muted = true;
+    v.load();
+  }
+  function lire(v) {
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  videos.forEach(function (v) {
+    v.addEventListener("playing", function () { v.parentNode.classList.add("en-lecture"); });
+  });
+  var io = new IntersectionObserver(function (entrees) {
+    entrees.forEach(function (en) {
+      var v = en.target;
+      if (en.isIntersecting) { charger(v); lire(v); }
+      else if (!v.paused) v.pause();
+    });
+  }, { rootMargin: "120px 0px", threshold: 0.15 });
+  videos.forEach(function (v) { io.observe(v); });
+
+  // Film d'ouverture : le nom sous la vidéo suit la bûche à l'écran
+  var fig = document.querySelector("[data-chapitres]");
+  if (!fig) return;
+  var film = fig.querySelector("video"), nom = fig.querySelector("[data-film-nom]"), sav = fig.querySelector("[data-film-saveur]");
+  var chap = [];
+  try { chap = JSON.parse(fig.getAttribute("data-chapitres")); } catch (err) { return; }
+  var actuel = -1;
+  film.addEventListener("timeupdate", function () {
+    var t = film.currentTime, i = 0;
+    for (var k = 0; k < chap.length; k++) if (t >= chap[k].t) i = k;
+    if (i === actuel) return;
+    var c = chap[i], premier = actuel === -1;
+    actuel = i;
+    if (premier) return;
+    fig.classList.add("change");
+    setTimeout(function () {
+      nom.textContent = c.nom; sav.textContent = c.saveur;
+      fig.classList.remove("change");
+    }, 280);
+  });
+})();

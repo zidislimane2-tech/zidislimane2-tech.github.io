@@ -414,12 +414,26 @@ def srcset_buche(photo, defaut=700):
             f'srcset="assets/img/buches/{e(photo)}-700.webp 700w, assets/img/buches/{e(photo)}-1200.webp 1200w"')
 
 
+def video_buche(nom, legende, classe="v-boucle"):
+    """Vidéo filmée en vitrine : chargée et lancée seulement quand elle est à l'écran (commande.js)."""
+    base = f"assets/video/buches/{e(nom)}"
+    return (f'<video class="{classe}" muted loop playsinline preload="none" poster="assets/img/buches/vitrine-{e(nom)}.webp" '
+            f'width="720" height="900" data-video aria-label="{e(legende)}">'
+            f'<source data-src="{base}.mp4" type="video/mp4"><source data-src="{base}.webm" type="video/webm"></video>')
+
+
 def carte_buche(b, gamme, i):
     tag = f'<span class="buche-tag">{e(b["tag"])}</span>' if b.get("tag") else ""
-    tailles = (' sizes="(min-width: 1000px) 60vw, 92vw"' if b.get("vedette")
-               else ' sizes="(min-width: 1000px) 30vw, (min-width: 700px) 46vw, 92vw"')
+    if b.get("video"):
+        legende = "Bûche " + b["nom"] + " filmée dans notre vitrine"
+        media = (f'<div class="buche-photo buche-film">{video_buche(b["video"], legende)}'
+                 f'<span class="buche-filmee"><i></i>Filmée en vitrine</span>{tag}</div>')
+    else:
+        tailles = ' sizes="(min-width: 1000px) 30vw, (min-width: 700px) 46vw, 92vw"'
+        media = (f'<div class="buche-photo"><img {srcset_buche(b["photo"])}{tailles} alt="Bûche {e(b["nom"])} : {e(b["saveur"])} '
+                 f'(visuel 3D d\'illustration)" loading="lazy" width="1200" height="800">{tag}</div>')
     return f'''<article class="buche{" buche-vedette" if b.get("vedette") else ""}" data-incline data-buche="{e(b["id"])}" data-nom="{e(b["nom"])}" data-gamme="{e(gamme)}" style="--i:{i}">
-  <div class="buche-photo"><img {srcset_buche(b["photo"])}{tailles} alt="Bûche {e(b["nom"])} : {e(b["saveur"])} (visuel 3D d'illustration)" loading="lazy" width="1200" height="800">{tag}</div>
+  {media}
   <div class="buche-corps">
     <p class="buche-gamme">{e(gamme)}</p>
     <h4 class="buche-nom">{e(b["nom"])}</h4>
@@ -513,6 +527,10 @@ def section_noel():
         f'stroke-linejoin="round" aria-hidden="true">{ICONES_TEXTURES.get(x, "")}</svg>{e(x)}</li>'
         for x in S.get("textures", []))
     vedette = next((b for b in S["buches"] if b.get("vedette")), S["buches"][0])
+    F = N.get("film") or {}
+    par_id = {b["id"]: b for b in S["buches"]}
+    chapitres = json.dumps([{"t": t, "nom": par_id[i]["nom"], "saveur": par_id[i]["saveur"]}
+                            for t, i in F.get("chapitres", []) if i in par_id], ensure_ascii=False)
     cible = N.get("retrait_iso") or f"{ANNEE}-12-25T00:00:00"
     return f'''<section id="noel" class="noel" data-theme="sombre">
   <div class="noel-fond" aria-hidden="true">
@@ -539,9 +557,10 @@ def section_noel():
         <a class="btn btn-verre" href="#buches-classiques" data-aimant><span>Les Classiques</span></a>
       </div>
     </div>
-    <figure class="noel-vedette">
-      <img {srcset_buche(vedette["photo"], 1200)} sizes="(min-width: 1000px) 52vw, 92vw" alt="Bûche {e(vedette["nom"])}, velours brun et feuille d'or (visuel 3D d'illustration)" width="1200" height="800">
-      <figcaption><span>{e(vedette["nom"])}</span> · {e(vedette["saveur"])}</figcaption>
+    <figure class="noel-vedette noel-film" data-chapitres="{e(chapitres)}">
+      <div class="film-cadre">{video_buche(F.get("video", "film"), "Nos bûches Signature filmées dans notre vitrine", "v-film")}
+        <span class="buche-filmee"><i></i>Filmées dans notre vitrine</span></div>
+      <figcaption><span class="film-sur">Collection Signature</span><span class="film-nom" data-film-nom>{e(vedette["nom"])}</span><span class="film-saveur" data-film-saveur>{e(vedette["saveur"])}</span></figcaption>
     </figure>
   </div>
 
@@ -812,7 +831,8 @@ def page_mentions():
     <p>Ce site ne dépose aucun cookie et ne collecte aucune donnée personnelle. Le formulaire de précommande n'envoie rien par lui-même : il prépare un message que vous envoyez depuis votre téléphone (SMS ou WhatsApp) ou que vous présentez au comptoir. Les informations que vous nous transmettez servent uniquement à préparer votre commande.</p>
     <h2>Photos, vidéos et logo</h2>
     <p>Les photos des produits de la section « Nos incontournables », des éclairs, des galettes et de la boutique ont été prises dans la boutique.
-    Les bûches de Noël sont présentées par des visuels 3D d'illustration réalisés d'après nos moules.
+    Les bûches Signature sont présentées par des vidéos tournées dans notre boutique ;
+    les bûches classiques, par des visuels 3D d'illustration réalisés d'après nos moules.
     Les autres photos et vidéos sont des illustrations libres de droit (licence gratuite Mixkit) :</p>
     <ul>{liste}</ul>
     <p>Polices de caractères Fraunces, Inter et Great Vibes sous licence SIL Open Font License. Animations : GSAP (licence gratuite GreenSock), Lenis et Three.js (licence MIT).</p>

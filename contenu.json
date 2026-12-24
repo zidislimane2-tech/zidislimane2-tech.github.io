@@ -154,39 +154,69 @@
           "nom": "Cristal",
           "vedette": true,
           "tag": "Pièce maîtresse",
-          "photo": "cristal",
           "saveur": "Infiniment chocolat · noir 70 % & praliné noisette",
-          "compo": "Biscuit brownie fondant, praliné noisette et ganache montée au chocolat noir 70 %. Finition velours brun et feuille d'or."
+          "compo": "Biscuit brownie fondant, praliné noisette et ganache montée au chocolat noir 70 %. Finition velours brun et feuille d'or.",
+          "video": "cristal"
         },
         {
           "id": "express",
           "nom": "L'Express de Noël",
-          "photo": "express",
           "saveur": "Chocolat au lait, caramel & praliné noisette-amande",
-          "compo": "Biscuit brownie fondant, praliné noisette-amande, crémeux chocolat Caramélia, caramel au beurre salé à la fleur de sel, ganache montée Caramélia et éclats de noisettes caramélisées."
+          "compo": "Biscuit brownie fondant, praliné noisette-amande, crémeux chocolat Caramélia, caramel au beurre salé à la fleur de sel, ganache montée Caramélia et éclats de noisettes caramélisées.",
+          "video": "express"
         },
         {
           "id": "foret",
           "nom": "La Forêt Enchantée",
-          "photo": "foret",
           "saveur": "Pistache & fleur de sel",
-          "compo": "Biscuit dacquoise pistache aux pistaches entières, croustillant pistache, praliné pistache à la fleur de sel et ganache montée légère à la pistache."
+          "compo": "Biscuit dacquoise pistache aux pistaches entières, croustillant pistache, praliné pistache à la fleur de sel et ganache montée légère à la pistache.",
+          "video": "foret"
         },
         {
           "id": "peres-noel",
           "nom": "La Parade des Pères Noël",
-          "photo": "peres-noel",
           "saveur": "Framboise & vanille de Madagascar",
-          "compo": "Biscuit dacquoise moelleux, croustillant aux fruits rouges, crémeux framboise, framboises fraîches et ganache montée légère à la vanille de Madagascar."
+          "compo": "Biscuit dacquoise moelleux, croustillant aux fruits rouges, crémeux framboise, framboises fraîches et ganache montée légère à la vanille de Madagascar.",
+          "video": "peres-noel"
         },
         {
           "id": "rondins",
           "nom": "Les Rondins Dorés",
-          "photo": "rondins",
           "saveur": "Mangue & vanille de Madagascar",
-          "compo": "Biscuit dacquoise moelleux, confit de mangue et ses morceaux fondants, ganache montée légère à la vanille de Madagascar."
+          "compo": "Biscuit dacquoise moelleux, confit de mangue et ses morceaux fondants, ganache montée légère à la vanille de Madagascar.",
+          "video": "rondins"
         }
       ]
+    },
+    "film": {
+      "video": "film",
+      "chapitres": [
+        [
+          0,
+          "cristal"
+        ],
+        [
+          2.0,
+          "express"
+        ],
+        [
+          4.4,
+          "foret"
+        ],
+        [
+          6.8,
+          "peres-noel"
+        ],
+        [
+          9.2,
+          "rondins"
+        ],
+        [
+          11.6,
+          "cristal"
+        ]
+      ],
+      "_aide": "Film d'ouverture : vidéo assets/video/buches/film.mp4 ; chapitres = [seconde, id de la bûche affichée sous la vidéo]."
     },
     "classiques": {
       "titre": "Les Classiques",
@@ -230,7 +260,7 @@
         }
       ]
     },
-    "mention_visuels": "Visuels 3D d'illustration réalisés d'après nos moules : la décoration peut légèrement varier. Liste des allergènes disponible en boutique."
+    "mention_visuels": "Bûches Signature filmées dans notre vitrine. Bûches classiques : visuels 3D d'illustration réalisés d'après nos moules, la décoration peut légèrement varier. Liste des allergènes disponible en boutique."
   },
   "galettes": {
     "actif": true,

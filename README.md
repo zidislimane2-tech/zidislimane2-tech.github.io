@@ -18,6 +18,10 @@ Les animations déjà compilées sont dans `assets/js/` : inutile de les recompi
 - Noël : passer `noel.actif` à `false` après les fêtes retire la section et le bandeau du haut.
 - Galettes : `galettes.actif` affiche ou masque l'encart des galettes des rois.
 - Bûches de Noël : `noel.signature` et `noel.classiques` (nom, saveur, composition, photo dans `assets/img/buches/`).
+  Les bûches Signature sont montrées en vidéo (filmées en vitrine) : `assets/video/buches/<id>.mp4` et `.webm`,
+  affiche `assets/img/buches/vitrine-<id>.webp`. Le film d'ouverture (`noel.film`) enchaîne les cinq ;
+  ses `chapitres` indiquent à quelle seconde changer le nom affiché dessous. Les vidéos ne se chargent
+  qu'une fois à l'écran (`assets/js/commande.js`).
   La section est placée juste après l'accueil.
 - Précommande : le client ajoute ses bûches, indique son nom et son créneau de retrait (`noel.creneaux`),
   puis le site prépare un SMS (ou un WhatsApp si `noel.whatsapp_commandes` vaut `true`) vers

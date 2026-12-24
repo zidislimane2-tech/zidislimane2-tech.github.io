@@ -53,7 +53,7 @@ em { font-style: normal; color: var(--or); font-variation-settings: "opsz" 144, 
 .conteneur { width: min(100% - 2 * var(--marge), var(--largeur)); margin-inline: auto; }
 .visuellement-cache { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .evitement { position: fixed; left: 12px; top: -60px; z-index: 300; background: var(--encre); color: var(--lait); padding: 10px 16px; border-radius: 10px; }
-.evitement:focus { top: 12px; }
+.evitement:focus-visible { top: 12px; }
 :focus-visible { outline: 2px solid var(--or); outline-offset: 3px; border-radius: 6px; }
 .todo { display: inline-block; font: 600 .72rem/1.3 var(--texte); letter-spacing: .04em; text-transform: uppercase; padding: .28em .7em; border-radius: 99px; background: rgba(184,146,90,.16); color: var(--or-fonce); border: 1px dashed rgba(184,146,90,.7); vertical-align: middle; }
 [data-theme="sombre"] .todo { color: var(--or-clair); background: rgba(232,211,166,.1); border-color: rgba(232,211,166,.5); }
@@ -335,10 +335,18 @@ em { font-style: normal; color: var(--or); font-variation-settings: "opsz" 144, 
 .noel-ruban i { font-style: normal; opacity: .55; }
 .noel-liens { margin-top: 30px; }
 .noel-vedette { position: relative; margin: 0; justify-self: center; width: 100%; }
-.noel-vedette img { display: block; width: 100%; height: auto; border-radius: calc(var(--rayon) + 6px);
-  -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 62%, transparent 100%); }
-.noel-vedette figcaption { text-align: center; margin-top: -8px; font-family: var(--titre); font-style: italic; color: rgba(251,248,243,.75); font-size: .98rem; }
-.noel-vedette figcaption span { font-style: normal; color: var(--or-clair); }
+.noel-film { display: grid; justify-items: center; gap: 20px; }
+.film-cadre { position: relative; width: min(100%, 430px); aspect-ratio: 4 / 5; border-radius: 215px 215px 26px 26px; overflow: hidden; background: #1a0d0a center / cover; box-shadow: 0 40px 90px rgba(0,0,0,.5), 0 0 0 1px rgba(232,211,166,.35); }
+.film-cadre::before { content: ""; position: absolute; inset: 10px; z-index: 2; border-radius: 205px 205px 18px 18px; border: 1px solid rgba(232,211,166,.5); pointer-events: none; }
+.film-cadre::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(26,6,9,.5), rgba(26,6,9,0) 30%, rgba(26,6,9,0) 70%, rgba(26,6,9,.55)); }
+.film-cadre video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.film-cadre .buche-filmee { left: 50%; bottom: 24px; translate: -50% 0; white-space: nowrap; }
+.noel-film figcaption { text-align: center; }
+.film-sur { display: block; margin-bottom: 8px; font: 600 .66rem/1 var(--texte); letter-spacing: .3em; text-transform: uppercase; color: var(--or); }
+.film-nom { display: block; font-family: var(--titre); font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.1; color: var(--lait); }
+.film-saveur { display: block; margin-top: 4px; font-family: var(--titre); font-style: italic; color: var(--or-clair); }
+.film-nom, .film-saveur { transition: opacity .28s, translate .28s var(--ease); }
+.noel-film.change .film-nom, .noel-film.change .film-saveur { opacity: 0; translate: 0 6px; }
 
 .gamme { margin-top: clamp(90px, 12vw, 150px); }
 .gamme-tete { text-align: center; max-width: 780px; margin: 0 auto 44px; }
@@ -359,6 +367,15 @@ html.ldn-cmd .buche:not(.vu) { opacity: 0; translate: 0 50px; }
 .buche.choisie { border-color: rgba(232,211,166,.75); box-shadow: 0 0 0 1px rgba(232,211,166,.35), 0 24px 60px rgba(0,0,0,.35); }
 .buche-photo { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #0c0907; }
 .buche-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease); }
+.buche-film { aspect-ratio: 4 / 5; }
+.buche-film video { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease); }
+.buche:hover .buche-film video { transform: scale(1.04); }
+.buche-film::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(26,6,9,.38), rgba(26,6,9,0) 26%, rgba(26,6,9,0) 74%, rgba(26,6,9,.5)); }
+.buche-tag { z-index: 3; }
+.buche-filmee { position: absolute; left: 14px; bottom: 14px; z-index: 3; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 99px; background: rgba(20,10,8,.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #f6e6c4; font: 600 .6rem/1 var(--texte); letter-spacing: .16em; text-transform: uppercase; }
+.buche-filmee i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #e0453a; animation: pastille 2.2s infinite; }
+@keyframes pastille { 0% { box-shadow: 0 0 0 0 rgba(224,69,58,.55); } 70% { box-shadow: 0 0 0 8px rgba(224,69,58,0); } 100% { box-shadow: 0 0 0 0 rgba(224,69,58,0); } }
+@media (prefers-reduced-motion: reduce) { .buche-filmee i { animation: none; } }
 .grille-classiques .buche-photo { aspect-ratio: 2 / 1; background: #f3ece2; }
 .grille-classiques .buche-photo img { object-position: 50% 90%; }
 .buche:hover .buche-photo img { transform: scale(1.05); }
@@ -417,7 +434,12 @@ html.ldn-cmd .buche:not(.vu) { opacity: 0; translate: 0 50px; }
 @media (max-width: 899px) { .pc-flottant { bottom: 84px; } }
 @media (min-width: 700px) {
   .grille-buches { grid-template-columns: repeat(2, 1fr); }
-  .buche-vedette { grid-column: span 2; }
+  .grille-signature .buche-vedette { grid-column: 1 / -1; flex-direction: row; }
+  .buche-vedette .buche-film { flex: 0 0 46%; }
+  .buche-vedette .buche-corps { justify-content: center; padding: 28px 30px; }
+  .buche-vedette .buche-nom { font-size: clamp(2.1rem, 3.6vw, 3rem); }
+  .buche-vedette .buche-compo { font-size: 1rem; }
+  .buche-vedette .buche-action { flex: none; margin-top: 8px; }
   .grille-classiques .buche:last-child { grid-column: 1 / -1; max-width: calc(50% - 11px); justify-self: center; }
   .pc-champs { grid-template-columns: 1fr 1fr; }
   .pc-champs .pc-large { grid-column: 1 / -1; }
@@ -430,15 +452,17 @@ html.ldn-cmd .buche:not(.vu) { opacity: 0; translate: 0 50px; }
 @media (min-width: 1000px) {
   .grille-buches { grid-template-columns: repeat(6, 1fr); }
   .grille-buches .buche { grid-column: span 2; }
-  .grille-buches .buche-vedette { grid-column: span 4; }
-  .buche-vedette .buche-photo { aspect-ratio: 21 / 9; }
-  .buche-vedette .buche-photo img { object-position: 50% 68%; }
-  .buche-vedette .buche-corps { display: grid; grid-template-columns: 1fr 1.25fr; grid-template-areas: "gamme compo" "nom compo" "saveur action"; column-gap: 30px; align-content: start; }
-  .buche-vedette .buche-gamme { grid-area: gamme; }
-  .buche-vedette .buche-nom { grid-area: nom; font-size: 2.5rem; }
-  .buche-vedette .buche-saveur { grid-area: saveur; align-self: start; }
-  .buche-vedette .buche-compo { grid-area: compo; padding-top: 4px; }
-  .buche-vedette .buche-action { grid-area: action; padding-top: 10px; }
+  .grille-signature { grid-template-columns: repeat(4, 1fr); }
+  .grille-signature .buche { grid-column: auto; }
+  .grille-signature .buche-vedette { grid-column: 1 / -1; }
+  .grille-signature .buche:not(.buche-vedette) .buche-corps { padding: 16px 20px 22px; }
+  .buche-vedette .buche-film { flex-basis: 44%; }
+  .buche-vedette .buche-corps { padding: 48px clamp(40px, 5vw, 72px); background: radial-gradient(90% 80% at 100% 0%, rgba(232,211,166,.12), rgba(232,211,166,0) 60%); }
+  .buche-vedette .buche-gamme { margin-bottom: 14px; }
+  .buche-vedette .buche-nom { font-size: clamp(3rem, 4.4vw, 4rem); }
+  .buche-vedette .buche-saveur { font-size: 1.3rem; margin: 10px 0 22px; padding-bottom: 22px; border-bottom: 1px solid rgba(232,211,166,.25); max-width: 26em; }
+  .buche-vedette .buche-compo { font-size: 1.08rem; max-width: 30em; }
+  .buche-vedette .buche-action { margin-top: 26px; }
   .grille-classiques .buche:nth-child(4) { grid-column: 2 / span 2; }
   .grille-classiques .buche:nth-child(5) { grid-column: 4 / span 2; max-width: none; justify-self: stretch; }
 }
